@@ -195,8 +195,8 @@ is an *economic* decision: the cost of extra panels vs the value of the extra MW
 **Two things I caught while building it (good interview stories):**
 1. PVGIS labels each hour of sunlight at its *start*. The model computed sun position at the
    wrong time until the data was shifted 30 minutes to the middle of each hour.
-2. PVGIS uses **ERA5 reanalysis** weather in North America, which reads high. The +38% tracking
-   gain is a symptom; the realistic range is about +25–30%. Treat 1,639 kWh/kWp as optimistic.
+2. PVGIS uses **ERA5 reanalysis** weather in North America, which reads high compared with
+   satellite data. Treat 1,639 kWh/kWp as optimistic until it's cross-checked against NSRDB or PVsyst.
 
 **Exercise.** Set `FIXED_TILT = 40` and compare the fixed-tilt monthly bars with the 30° result.
 

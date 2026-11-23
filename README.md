@@ -88,7 +88,7 @@ it. The grid fault level and transformer impedances are **assumed** typical valu
 
 ## Known limitations / next steps
 
-- **Weather is optimistic.** In North America PVGIS uses ERA5 reanalysis, which reads high compared with satellite data (the +38% tracking gain is a symptom). Next: cross-check in PVsyst with Meteonorm, or with NREL NSRDB.
+- **Weather is optimistic.** In North America PVGIS uses ERA5 reanalysis, which reads high compared with satellite data, so treat 1,639 kWh/kWp as optimistic. Next: cross-check in PVsyst with Meteonorm, or with NREL NSRDB.
 - The module is bifacial (80% bifaciality), but rear-side gain isn't modelled (conservative). Snow loss is a flat 3%, not seasonal.
 - The SMA inverter needs its −37 °C cold-climate option (standard range stops at −25 °C), and its 4,000 kVA rating at 35 °C is specified at ≤ 1,050 V DC; neither is modelled.
 - Rectangular site with a generic yard. A real parcel needs setbacks, wetlands, drainage and topography (Civil 3D).
