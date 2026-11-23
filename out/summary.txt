@@ -16,6 +16,11 @@ DC VOLTAGE DROP (worst-case circuit, STC operating point)
   Feeder 1.56% over 187 m (500 kcmil Al), ampacity design current 418 A (125% Isc)
   Total  2.28%
 
+AC STUDIES (hand calcs; grid strength and transformer impedances ASSUMED, see basis.GRID)
+  Load flow, full export: 30.5 MVA, MPT loading 93%, 511 A at 34.5 kV, 153 A at 115 kV
+  Per PV feeder 67 A at 34.5 kV (3,849 A at 0.6 kV); BESS feeder 176 A
+  3-phase fault (MVA method): POI 10.2 kA | 34.5 kV bus 6.3 kA | 0.6 kV block bus 59 kA
+
 ENERGY (typical year, PVGIS TMY)
   Note: PVGIS uses ERA5 reanalysis in North America, which reads high vs satellite data.
         Treat as optimistic; cross-check with NSRDB or Meteonorm (PVsyst) before quoting.
@@ -50,5 +55,6 @@ QA/QC CHECKS
   [PASS] DC/AC ratio 1.30 within 1.20-1.40
   [PASS] Worst-case DC voltage drop 2.28% <= 3.0%
   [PASS] Trackers drawn in layout (600) = trackers sized (600)
-  [PASS] MPT 33 MVA >= PV + BESS export 31.6 MVA
+  [PASS] MPT 33 MVA >= PV + BESS export 30.5 MVA
+  [PASS] 34.5 kV bus fault 6.3 kA <= 25 kA breaker rating
   [PASS] Specific yield 1639 kWh/kWp within 1100-1700 (S. Ontario sanity range)

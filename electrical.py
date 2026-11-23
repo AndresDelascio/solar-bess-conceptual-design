@@ -58,6 +58,35 @@ def bess_sizing():
                 containers=containers, pcs=math.ceil(e["mw"] / e["pcs_mw"]))
 
 
+def ac_studies(bess):
+    """Hand-calc AC studies, the two ETAP runs a concept SLD shows:
+    load flow at full export (current and loading on each branch) and 3-phase short circuit (MVA method)."""
+    g, inv = b.GRID, b.INVERTER
+
+    def amps(mva, kv):
+        return mva * 1000 / (math.sqrt(3) * kv)
+
+    def series(*mva):
+        # MVA method: short-circuit MVAs in series combine like resistors in parallel
+        return 1 / sum(1 / m for m in mva)
+
+    block_mva = inv["p_ac_kw"] / 1000                 # inverter rating caps each PV feeder
+    bess_mva = bess["pcs"] * b.BESS["pcs_mw"] / g["pf"]
+    export_mva = inv["blocks"] * block_mva + bess_mva
+    ibr = g["ibr_fault_pu"] * export_mva               # every inverter's fault contribution
+    own = g["ibr_fault_pu"] * block_mva                # one block's own inverter
+    sc_poi = g["sc_mva"] + ibr
+    sc_mv = series(g["sc_mva"], b.MPT_MVA / (g["mpt_z_pct"] / 100)) + ibr
+    sc_lv = series(sc_mv - own, block_mva / (g["gsu_z_pct"] / 100)) + own
+    return dict(block_mva=block_mva, bess_mva=bess_mva, export_mva=export_mva,
+                mpt_loading=export_mva / b.MPT_MVA,
+                i_block_lv=amps(block_mva, inv["v_ac_kv"]), i_block_mv=amps(block_mva, b.MV_KV),
+                i_bess_mv=amps(bess_mva, b.MV_KV), i_mpt_mv=amps(export_mva, b.MV_KV),
+                i_mpt_hv=amps(export_mva, b.POI_KV),
+                ka_poi=amps(sc_poi, b.POI_KV) / 1000, ka_mv=amps(sc_mv, b.MV_KV) / 1000,
+                ka_lv=amps(sc_lv, inv["v_ac_kv"]) / 1000)
+
+
 def plot_string_window(s, path):
     t = np.linspace(-40, 80, 200)
     voc, vmp = string_voltages(s["n"], t)
@@ -85,8 +114,9 @@ def plot_string_window(s, path):
     plt.close(fig)
 
 
-def plot_sld(s, p, bess, path):
-    """Simplified single-line diagram: one typical PV block, the other feeders, BESS, MPT, POI."""
+def plot_sld(s, p, bess, ac, path):
+    """Single-line diagram, ETAP-style: one typical PV block, the other feeders, BESS, MPT, POI,
+    with load-flow results (blue) and 3-phase fault levels (red) from ac_studies()."""
     fig, ax = plt.subplots(figsize=(13, 8))
     ax.set(xlim=(0, 100), ylim=(2, 64), aspect="equal")
     ax.axis("off")
@@ -107,6 +137,13 @@ def plot_sld(s, p, bess, path):
     def breaker(x, y):
         ax.add_patch(Rectangle((x - 0.9, y - 0.9), 1.8, 1.8, fc="white", ec="black", lw=1.2, zorder=3))
 
+    def flow(x, y, text):    # load-flow result on a branch
+        ax.text(x, y, text, ha="center", va="bottom", fontsize=6.5, color="#1565C0")
+
+    def fault(x, y, text, ha="left"):    # short-circuit result at a bus
+        ax.text(x, y, text, ha=ha, va="center", fontsize=7, color="#C62828", weight="bold",
+                bbox=dict(fc="white", ec="#C62828", lw=0.8, pad=1.5))
+
     inv, bus_x = b.INVERTER, 68
     # Typical PV block
     y = 54
@@ -116,25 +153,30 @@ def plot_sld(s, p, bess, path):
     box(25, y, f"DC combiners\n{b.STRINGS_PER_COMBINER} strings each\n"
                f"{math.ceil(p['strings_per_block'] / b.STRINGS_PER_COMBINER)} per block")
     box(42, y, f"Central inverter\n{inv['p_ac_kw'] / 1000:.1f} MVA\n1500 V DC / {inv['v_ac_kv']} kV AC")
-    xfmr(56, y, f"{inv['v_ac_kv']}/{b.MV_KV} kV")
+    xfmr(56, y, f"{inv['v_ac_kv']}/{b.MV_KV} kV\nZ {b.GRID['gsu_z_pct']:g}%")
+    flow(50.9, y + 0.3, f"{ac['i_block_lv']:,.0f} A")
+    fault(50.9, y + 6, f"0.6 kV bus: {ac['ka_lv']:.0f} kA", ha="center")
     wire((15, y), (18, y))
     wire((32, y), (35, y))
     wire((49, y), (52.8, y))     # transformer circles span x +/- 3.2
     wire((59.2, y), (bus_x, y))
     breaker(64, y)
-    ax.text(64, y + 1.5, "Block 1", ha="center", fontsize=7.5)
+    ax.text(64, y - 1.3, "Block 1", ha="center", va="top", fontsize=7.5)
+    flow(64, y + 1.2, f"{ac['block_mva']:.1f} MVA, {ac['i_block_mv']:.0f} A")
     # Other PV feeders
     for i in range(2, inv["blocks"] + 1):
         yi = y - 10 - (i - 2) * 6
         wire((56, yi), (bus_x, yi))
         breaker(64, yi)
         ax.text(55, yi, f"PV block {i}", ha="right", va="center", fontsize=8)
+        flow(59.5, yi + 0.3, f"{ac['block_mva']:.1f} MVA, {ac['i_block_mv']:.0f} A")
     # BESS
     yb = 14
     box(8, yb, f"BESS\n{bess['containers']} x {b.BESS['container_mwh']:.0f} MWh containers\n"
                f"{bess['usable_mwh']} MWh usable", fc="#E3ECF8")
     box(25, yb, f"PCS\n{bess['pcs']} x {b.BESS['pcs_mw']} MW", fc="#E3ECF8")
     xfmr(42, yb, f"{inv['v_ac_kv']}/{b.MV_KV} kV")
+    flow(54, yb + 0.3, f"{ac['bess_mva']:.1f} MVA, {ac['i_bess_mv']:.0f} A")
     wire((15, yb), (18, yb))
     wire((32, yb), (38.8, yb))
     wire((45.2, yb), (bus_x, yb))
@@ -142,18 +184,27 @@ def plot_sld(s, p, bess, path):
     # Collector bus, main power transformer, point of interconnection
     ax.plot([bus_x, bus_x], [yb, y], color="black", lw=4)
     ax.text(bus_x + 1, y + 2, f"{b.MV_KV} kV collector bus", fontsize=8)
+    fault(bus_x + 1.5, y - 2.5, f"3-phase fault {ac['ka_mv']:.1f} kA\n(breakers {b.GRID['mv_breaker_ka']} kA)")
     ym = 35
     wire((bus_x, ym), (76.8, ym))
     breaker(72, ym)
-    xfmr(80, ym, f"MPT {b.MV_KV}/{b.POI_KV} kV\n{b.MPT_MVA} MVA")
+    xfmr(80, ym, f"MPT {b.MV_KV}/{b.POI_KV} kV\n{b.MPT_MVA} MVA, Z {b.GRID['mpt_z_pct']:g}%\n"
+                 f"Loading {ac['mpt_loading']:.0%}")
+    flow(73.5, ym + 1.2, f"{ac['export_mva']:.1f} MVA\n{ac['i_mpt_mv']:.0f} A")
+    flow(88, ym + 1.2, f"{ac['i_mpt_hv']:.0f} A")
     wire((83.2, ym), (93, ym))
     breaker(86, ym)
     ax.add_patch(Circle((90, ym), 1.4, fc="white", ec="black", lw=1.2, zorder=3))
     ax.text(90, ym, "M", ha="center", va="center", fontsize=7, zorder=4)
     ax.annotate("", xy=(98, ym), xytext=(93, ym), arrowprops=dict(arrowstyle="-|>", lw=1.3))
     ax.text(96, ym + 2.5, f"POI\n{b.POI_KV} kV\n(utility)", ha="center", va="bottom", fontsize=8)
-    ax.set_title(f"Simplified single-line diagram: {p['ac_kw'] / 1000:.0f} MWac PV + "
+    fault(96, ym - 4.5, f"3-phase fault\n{ac['ka_poi']:.1f} kA", ha="center")
+    ax.text(96, ym - 7, f"Grid {b.GRID['sc_mva']:,} MVA\n(assumed)", ha="center", va="top", fontsize=6.5)
+    ax.set_title(f"Single-line diagram with load flow and short circuit: {p['ac_kw'] / 1000:.0f} MWac PV + "
                  f"{b.BESS['mw']} MW / {bess['usable_mwh']} MWh BESS", fontsize=12)
+    ax.text(1, 6.5, f"Blue: load flow at full export, every inverter at rated MVA, {b.GRID['pf']} PF.   "
+                    "Red: 3-phase fault current, MVA method hand calc.   Grid strength and transformer "
+                    "impedances are ASSUMED (basis.GRID).", fontsize=7, color="dimgray")
     ax.text(1, 4, "Conceptual, not for construction. Protection, grounding, auxiliary power and "
                   "instrument transformers are omitted. M = revenue meter.", fontsize=7.5, color="dimgray")
     fig.savefig(path, dpi=150, bbox_inches="tight")

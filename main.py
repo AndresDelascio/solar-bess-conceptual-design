@@ -57,7 +57,8 @@ def main():
     takeoff.to_csv(OUT / "takeoff.csv", index=False)
 
     vd_total = vd["string"] + vd["feeder"]
-    export_mva = (p["ac_kw"] / 1000 + b.BESS["mw"]) / 0.95   # PV + BESS exporting together at 0.95 PF
+    ac = electrical.ac_studies(bess)
+    export_mva = ac["export_mva"]   # PV inverters at rated MVA + BESS at 0.95 PF
     checks = {
         f"Cold Voc string {s['voc_cold']:.0f} V <= {b.SYSTEM_VMAX} V system max": s["voc_cold"] <= b.SYSTEM_VMAX,
         f"Hot Vmp string {s['vmp_hot']:.0f} V >= MPPT min {b.INVERTER['mppt_min']} V":
@@ -69,6 +70,8 @@ def main():
         f"Trackers drawn in layout ({len(lay['rects']['PV-TRACKERS'])}) = trackers sized ({p['trackers']})":
             len(lay["rects"]["PV-TRACKERS"]) == p["trackers"],
         f"MPT {b.MPT_MVA} MVA >= PV + BESS export {export_mva:.1f} MVA": b.MPT_MVA >= export_mva,
+        f"34.5 kV bus fault {ac['ka_mv']:.1f} kA <= {b.GRID['mv_breaker_ka']} kA breaker rating":
+            ac["ka_mv"] <= b.GRID["mv_breaker_ka"],
         f"Specific yield {spec_yield:.0f} kWh/kWp within 1100-1700 (S. Ontario sanity range)":
             1100 <= spec_yield <= 1700,
     }
@@ -96,6 +99,14 @@ def main():
         f"ampacity design current {vd['feeder_design_amps']:.0f} A (125% Isc)",
         f"  Total  {vd_total:.2f}%",
         "",
+        "AC STUDIES (hand calcs; grid strength and transformer impedances ASSUMED, see basis.GRID)",
+        f"  Load flow, full export: {ac['export_mva']:.1f} MVA, MPT loading {ac['mpt_loading']:.0%}, "
+        f"{ac['i_mpt_mv']:.0f} A at {b.MV_KV} kV, {ac['i_mpt_hv']:.0f} A at {b.POI_KV} kV",
+        f"  Per PV feeder {ac['i_block_mv']:.0f} A at {b.MV_KV} kV ({ac['i_block_lv']:,.0f} A at "
+        f"{b.INVERTER['v_ac_kv']} kV); BESS feeder {ac['i_bess_mv']:.0f} A",
+        f"  3-phase fault (MVA method): POI {ac['ka_poi']:.1f} kA | {b.MV_KV} kV bus {ac['ka_mv']:.1f} kA | "
+        f"{b.INVERTER['v_ac_kv']} kV block bus {ac['ka_lv']:.0f} kA",
+        "",
         "ENERGY (typical year, PVGIS TMY)",
         "  Note: PVGIS uses ERA5 reanalysis in North America, which reads high vs satellite data.",
         "        Treat as optimistic; cross-check with NSRDB or Meteonorm (PVsyst) before quoting.",
@@ -117,7 +128,7 @@ def main():
 
     plant = f"{p['ac_kw'] / 1000:.0f} MWac / {p['dc_kw'] / 1000:.1f} MWdc"
     electrical.plot_string_window(s, OUT / "string_window.png")
-    electrical.plot_sld(s, p, bess, OUT / "single_line_diagram.png")
+    electrical.plot_sld(s, p, bess, ac, OUT / "single_line_diagram.png")
     layout.plot(lay, OUT / "site_layout.png", f"Conceptual site layout, {plant}, {b.SITE['name']}")
     layout.to_dxf(lay, OUT / "site_layout.dxf")
     energy.plot_monthly(energy.ac_mw(trk), energy.ac_mw(fix), p, OUT / "monthly_energy.png")

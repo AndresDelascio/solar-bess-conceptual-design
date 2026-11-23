@@ -19,7 +19,7 @@ checks, and every drawing below.
 | String sizing + voltage window | [`electrical.py`](electrical.py), [`string_window.png`](out/string_window.png) | Electrical calculations |
 | Site layout (AutoCAD DXF + PNG) | [`layout.py`](layout.py), [`site_layout.dxf`](out/site_layout.dxf) | Conceptual greenfield layout |
 | DC voltage drop from layout lengths | [`electrical.py`](electrical.py) | Electrical analysis |
-| Single-line diagram | [`single_line_diagram.png`](out/single_line_diagram.png) | Preliminary electrical system modelling |
+| Single-line diagram with load flow + short circuit (hand calcs) | [`electrical.py`](electrical.py), [`single_line_diagram.png`](out/single_line_diagram.png) | Preliminary electrical system modelling (the ETAP-style studies) |
 | Energy model, loss waterfall, tracker vs fixed | [`energy.py`](energy.py) | Preliminary production modelling |
 | Quantity takeoff | [`takeoff.csv`](out/takeoff.csv) | Quantity takeoffs |
 | BESS sizing | [`electrical.py`](electrical.py) | Battery Energy Storage Systems |
@@ -54,7 +54,14 @@ Trackers win in summer, but **fixed tilt wins on sunny winter days**. At noon in
 tracker lies flat while a 30° fixed panel faces the low sun. DC/AC 1.30 clips about 1.3% of
 energy in exchange for much more output in the morning and evening.
 
-### Single-line diagram
+### Single-line diagram with load flow and short circuit
+The two studies ETAP is usually run for on a concept single-line diagram, done as hand calcs in
+[`electrical.py`](electrical.py) (`ac_studies`). **Blue** is the load flow at full export: current on each
+feeder and main power transformer loading (93%). **Red** is the 3-phase fault current at each bus by the
+MVA method: 10.2 kA at the 115 kV POI, 6.3 kA on the 34.5 kV bus (checked against 25 kA switchgear), 59 kA at
+each 0.6 kV inverter bus. Inverters feed only ~1.2× rated current into a fault, so the grid sets most of
+it. The grid fault level and transformer impedances are **assumed** typical values in `basis.GRID`.
+
 ![Single-line diagram](out/single_line_diagram.png)
 
 ## Trade studies (answer key from the scenarios in [GUIDE.md](GUIDE.md))
@@ -76,6 +83,7 @@ energy in exchange for much more output in the morning and evening.
 - [x] Worst-case DC voltage drop ≤ 3%
 - [x] Trackers drawn in the layout = trackers sized
 - [x] Main power transformer ≥ PV + BESS export
+- [x] 34.5 kV bus fault current ≤ switchgear interrupting rating
 - [x] Specific yield within a plausible range for southern Ontario
 
 ## Known limitations / next steps
@@ -84,7 +92,7 @@ energy in exchange for much more output in the morning and evening.
 - The module is bifacial (80% bifaciality), but rear-side gain isn't modelled (conservative). Snow loss is a flat 3%, not seasonal.
 - The SMA inverter needs its −37 °C cold-climate option (standard range stops at −25 °C), and its 4,000 kVA rating at 35 °C is specified at ≤ 1,050 V DC; neither is modelled.
 - Rectangular site with a generic yard. A real parcel needs setbacks, wetlands, drainage and topography (Civil 3D).
-- Conductor ampacity and AC studies (load flow, short circuit, arc flash in ETAP) aren't done.
+- AC studies are hand calcs: magnitudes only (no X/R ratio, no MV cable impedance, no bus voltages), on an assumed grid fault level. Next: confirm the POI fault level with the utility, then run load flow, short circuit and arc flash (IEEE 1584) in ETAP. MV conductor ampacity isn't done.
 - Code reference to confirm against the current edition: CSA C22.1 (Canadian Electrical Code) Section 64, as adopted by the Ontario Electrical Safety Code.
 
 ## Data sources

@@ -53,5 +53,15 @@ MV_KV = 34.5         # collector system voltage
 POI_KV = 115         # point of interconnection (transmission)
 MPT_MVA = 33         # main power transformer (top rating)
 BESS = dict(mw=10, hours=4, usable=0.90, container_mwh=5.0, pcs_mw=2.5)  # AC-coupled on the MV bus
+# AC study inputs, ALL ASSUMED typical values. Replace with the utility's fault level at the POI
+# and the transformer test reports once they exist.
+GRID = dict(
+    sc_mva=2000,         # utility 3-phase fault level at the 115 kV POI (typical range 1,000-5,000 MVA)
+    pf=0.95,             # export power factor
+    ibr_fault_pu=1.2,    # inverters feed ~1.2x rated current into a fault (not 5-10x like a generator)
+    mpt_z_pct=8.0,       # main power transformer impedance, % on its MVA rating
+    gsu_z_pct=6.0,       # 0.6/34.5 kV block transformer impedance, % on 4.0 MVA
+    mv_breaker_ka=25,    # 34.5 kV switchgear interrupting rating
+)
 
 AUTHOR = "Andres Delascio"
