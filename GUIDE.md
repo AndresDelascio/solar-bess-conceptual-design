@@ -1,6 +1,6 @@
 # Learning Guide: Solar + BESS Conceptual Design
 
-This guide teaches the whole project in 11 lessons. Each lesson has a short concept section,
+This guide teaches the whole project in 10 lessons. Each lesson has a short concept section,
 where to look in the code, a chart to study, an exercise, and a check question with the
 answer hidden. Do them in order. Plan about 1–2 hours each; lessons 5 and 10 take longer
 because they use AutoCAD and PVsyst.
@@ -387,40 +387,3 @@ Menu names vary slightly by PVsyst version, so follow them in spirit:
 7. Write the result in the README: "PVsyst (Meteonorm): X kWh/kWp vs pvlib (ERA5): 1,639 kWh/kWp (−Y%), mainly due to …"
 
 Expect PVsyst to come out lower. Explaining *why* is worth more than matching exactly.
-
----
-
-## Lesson 11: Publish and reach out
-
-1. Sign in to GitHub from the terminal (one time):
-```bash
-gh auth login
-```
-2. Create the repository and push (run these in the project folder):
-```bash
-git init
-```
-```bash
-git add .
-```
-```bash
-git commit -m "Conceptual 20 MWac solar + BESS design"
-```
-```bash
-gh repo create solar-bess-conceptual-design --public --source . --push
-```
-3. On your GitHub profile, **pin** the repository.
-4. Attach `out/project_sheet.pdf` to your application follow-up / LinkedIn message.
-
----
-
-## Interview prep: questions you can now answer
-
-1. **Walk me through string sizing.** Cold Voc sets the maximum, hot Vmp sets the minimum; 25 modules, 1,486 V at −30.6 °C (ASHRAE 50-year low, Hamilton). The −21.7 °C mean extreme gives the same 25.
-2. **Why DC/AC 1.3?** More energy per inverter dollar; 1.3% clipping; the trade-off table in Lesson 3.
-3. **Tracker or fixed?** +15% energy annually, but fixed wins on winter days; trackers cost more and need stow strategies for snow and wind.
-4. **How do you know your energy number is right?** I don't fully trust it: ERA5 reads high. I sanity-checked it, flagged it, and cross-checked in PVsyst.
-5. **What's GCR?** Panel width ÷ row pitch; it trades land against shading/backtracking loss (Lesson 5 table).
-6. **What changes on a real site?** Parcel shape, setbacks, wetlands, topography and grading (Civil 3D), geotech for piles, interconnection voltage and capacity.
-7. **What does your takeoff feed?** Estimating and procurement; every line traces to a calc or drawing.
-8. **What would you do next?** Real datasheets and parcel, PVsyst with Meteonorm, conductor ampacity per CEC, then AC studies in ETAP.
