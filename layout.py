@@ -126,18 +126,121 @@ def plot(lay, path, title):
     plt.close(fig)
 
 
-def to_dxf(lay, path):
-    """Write the layout to a DXF that AutoCAD / Civil 3D opens directly (units: metres)."""
+SHEET = dict(number="C-101", rev="A", date="2026-11-27", scale=1500,  # scale: 1 mm on paper = 1.5 m on site
+             w_mm=841, h_mm=594, strip_mm=180)                       # ISO A1 landscape, title strip on the right
+
+
+def to_dxf(lay, path, p, bess):
+    """Write the layout to a DXF that AutoCAD / Civil 3D opens directly: model space in metres, plus a
+    plottable A1 sheet (paper space, mm) with title block, scaled viewport, legend, notes, north arrow, scale bar."""
     doc = ezdxf.new("R2013", units=ezdxf.units.M)
     msp = doc.modelspace()
     for layer, (aci, *_) in STYLE.items():
         doc.layers.add(layer, color=aci)
     doc.layers.add("TEXT", color=7)
+    doc.layers.add("DIMENSIONS", color=2)   # empty: dimensions are added by hand in AutoCAD / Civil 3D
+    doc.styles.add("ARIAL", font="arial.ttf")
     for layer, items in lay["rects"].items():
         for x, y, w, h in items:
             msp.add_lwpolyline([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], close=True,
                                dxfattribs={"layer": layer})
     for x, y, txt, height in lay["texts"]:
-        msp.add_text(txt, height=height, dxfattribs={"layer": "TEXT"}).set_placement(
-            (x, y), align=TextEntityAlignment.MIDDLE_CENTER)
+        mt = msp.add_mtext(txt, dxfattribs={"layer": "TEXT", "style": "ARIAL", "char_height": height})
+        mt.set_location((x, y), attachment_point=5)          # 5 = middle centre
+        mt.set_bg_color("canvas", scale=1.3)                 # background mask so labels read over trackers
+    _sheet(doc, lay, p, bess)
     doc.saveas(path)
+
+
+def _sheet(doc, lay, p, bess):
+    """A1 drawing sheet in paper space. All sizes in mm on paper."""
+    W, H, k, sx = SHEET["w_mm"], SHEET["h_mm"], SHEET["scale"] / 1000, SHEET["w_mm"] - 10 - SHEET["strip_mm"]
+    doc.layers.add("SHEET", color=7)
+    doc.layers.add("VIEWPORT", color=8).dxf.plot = 0        # viewport frame shows on screen, not on the plot
+    ps = doc.layouts.new(f"{SHEET['number']} SITE PLAN")
+    ps.page_setup(size=(W, H), units="mm", scale=1)
+    doc.layouts.delete("Layout1")                            # drop the empty default sheet
+    on = {"layer": "SHEET"}
+
+    def box(x, y, w, h, layer="SHEET"):
+        ps.add_lwpolyline([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], close=True, dxfattribs={"layer": layer})
+
+    def text(x, y, s, h=2.5, align=TextEntityAlignment.BOTTOM_LEFT):
+        ps.add_text(s, height=h, dxfattribs={**on, "style": "ARIAL"}).set_placement((x, y), align=align)
+
+    def cell(x, y, w, h, label, value, vh=3.0):
+        box(x, y, w, h)
+        text(x + 1.5, y + h - 3, label, 1.8)
+        text(x + 1.5, y + 2, value, vh)
+
+    box(20, 10, W - 30, H - 20)                              # border (20 mm binding margin on the left)
+    ps.add_line((sx, 10), (sx, H - 10), dxfattribs=on)
+    vw, vh = sx - 20, H - 20                                  # viewport fills the border left of the strip
+    ps.add_viewport(center=(20 + vw / 2, 10 + vh / 2), size=(vw, vh),
+                    view_center_point=(lay["fence_w"] / 2, lay["fence_h"] / 2), view_height=vh * k,
+                    dxfattribs={"layer": "VIEWPORT"})
+
+    # Title block, bottom of the strip, rows bottom-up
+    sw, x = SHEET["strip_mm"], sx
+    cell(x, 10, 50, 14, "SHEET", SHEET["number"], 5)
+    cell(x + 50, 10, 30, 14, "REV", SHEET["rev"], 5)
+    cell(x + 80, 10, sw - 80, 14, "SCALE", f"1:{SHEET['scale']}  (A1)", 4)
+    cell(x, 24, 90, 12, "DRAWN", b.AUTHOR.upper())
+    cell(x + 90, 24, sw - 90, 12, "DATE", SHEET["date"])
+    cell(x, 36, sw, 16, "DRAWING TITLE", "CONCEPTUAL SITE PLAN", 5)
+    box(x, 52, sw, 24)
+    text(x + 1.5, 73, "PROJECT", 1.8)
+    text(x + 1.5, 64, f"{p['ac_kw'] / 1000:.0f} MWac SOLAR + {b.BESS['mw']} MW / {bess['usable_mwh']:.0f} MWh BESS", 4)
+    text(x + 1.5, 56, f"{b.SITE['name'].upper()} (PLACEHOLDER PARCEL)", 3)
+    box(x, 76, sw, 10)
+    text(x + sw / 2, 81, "CONCEPTUAL - NOT FOR CONSTRUCTION", 3.5, TextEntityAlignment.MIDDLE_CENTER)
+    box(x, 86, sw, 14)                                        # revision table
+    for dx, s in [(1.5, "REV"), (14, "DATE"), (40, "DESCRIPTION")]:
+        text(x + dx, 96, s, 1.8)
+        text(x + dx, 89, {"REV": SHEET["rev"], "DATE": SHEET["date"]}.get(s, "ISSUED FOR REVIEW (CONCEPT)"), 2.5)
+
+    # General notes
+    m, t = b.MODULE, b.TRACKER
+    notes = [
+        "1. COORDINATES IN METRES FROM THE SW FENCE CORNER (X EAST, Y NORTH).",
+        "    SITE IS A PLACEHOLDER PARCEL: NO SURVEY, SETBACKS OR TOPOGRAPHY.",
+        f"2. PV: {p['dc_kw'] / 1000:.2f} MWdc / {p['ac_kw'] / 1000:.1f} MWac, {p['modules']:,} x {m['p_w']} W "
+        "BIFACIAL MODULES",
+        "    (CANADIAN SOLAR CS6W-580TB-AG).",
+        f"3. {p['trackers']} SINGLE-AXIS TRACKERS, 1P, {p['modules'] // p['trackers']} MODULES EACH, "
+        f"GCR {t['gcr']}, ROW PITCH {lay['pitch']:.2f} m.",
+        f"4. {b.INVERTER['blocks']} BLOCKS x {b.INVERTER['p_ac_kw'] / 1000:.1f} MVA INVERTER / MV SKIDS, "
+        "34.5 kV COLLECTION TO SUBSTATION.",
+        f"5. BESS: {bess['containers']} x {b.BESS['container_mwh']:.0f} MWh CONTAINERS, "
+        f"{bess['pcs']} x {b.BESS['pcs_mw']} MW PCS, AC-COUPLED AT 34.5 kV.",
+        f"6. FENCED AREA {lay['area_ha']:.1f} ha, FENCE {lay['fence_m']:,.0f} m. "
+        f"ARRAY SETBACK {b.SETBACK:g} m, ROADS {b.ROAD_W:g} m.",
+        "7. GENERATED BY LAYOUT.PY FROM BASIS.PY; EDITS TO BASIS.PY REDRAW THIS SHEET.",
+    ]
+    text(x + 3, 250, "GENERAL NOTES", 3.5)
+    for i, s in enumerate(notes):
+        text(x + 3, 241 - i * 6, s, 2.5)                     # 2.5 mm = minimum legible plotted text
+
+    # Legend: swatches drawn on each layer so they plot in that layer's colour
+    text(x + 3, 400, "LEGEND", 3.5)
+    for i, (layer, (*_, label)) in enumerate(STYLE.items()):
+        box(x + 3, 391 - i * 8, 10, 5, layer)
+        text(x + 17, 392 - i * 8, label.upper(), 2.5)
+
+    # North arrow (site grid is true north) and graphic scale bar
+    nx, ny = x + 30, 470
+    ps.add_lwpolyline([(nx, ny + 25), (nx - 7, ny), (nx, ny + 6), (nx + 7, ny)], close=True, dxfattribs=on)
+    ps.add_hatch(color=7, dxfattribs=on).paths.add_polyline_path([(nx, ny + 25), (nx, ny + 6), (nx + 7, ny)])
+    text(nx, ny + 29, "N", 6, TextEntityAlignment.BOTTOM_CENTER)
+    seg_m = 50                                                 # scale bar: 3 x 50 m
+    seg = seg_m / k
+    bx, by = x + 70, 476
+    for i in range(3):
+        box(bx + i * seg, by, seg, 3)
+        if i % 2 == 0:
+            ps.add_hatch(color=7, dxfattribs=on).paths.add_polyline_path(
+                [(bx + i * seg, by), (bx + (i + 1) * seg, by), (bx + (i + 1) * seg, by + 3), (bx + i * seg, by + 3)])
+        text(bx + i * seg, by - 5, f"{i * seg_m}", 2.2, TextEntityAlignment.BOTTOM_CENTER)
+    text(bx + 3 * seg, by - 5, f"{3 * seg_m} m", 2.2, TextEntityAlignment.BOTTOM_CENTER)
+    text(bx, by + 6, f"SCALE 1:{SHEET['scale']}", 2.5)
+    doc.layouts.set_active_layout(ps.name)

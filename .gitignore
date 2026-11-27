@@ -2,3 +2,7 @@
 __pycache__/
 # Weather data: downloaded from PVGIS on first run (energy.weather), not committed
 out/tmy.csv
+# AutoCAD lock files (exist while the DWG is open)
+*.dwl
+*.dwl2
+*.bak

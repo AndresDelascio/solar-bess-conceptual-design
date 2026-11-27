@@ -130,7 +130,7 @@ def main():
     electrical.plot_string_window(s, OUT / "string_window.png")
     electrical.plot_sld(s, p, bess, ac, OUT / "single_line_diagram.png")
     layout.plot(lay, OUT / "site_layout.png", f"Conceptual site layout, {plant}, {b.SITE['name']}")
-    layout.to_dxf(lay, OUT / "site_layout.dxf")
+    layout.to_dxf(lay, OUT / "site_layout.dxf", p, bess)
     energy.plot_monthly(energy.ac_mw(trk), energy.ac_mw(fix), p, OUT / "monthly_energy.png")
     energy.plot_waterfall(steps, OUT / "loss_waterfall.png")
     energy.plot_daily(trk, fix, p, wx, OUT / "daily_profiles.png")

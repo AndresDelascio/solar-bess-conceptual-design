@@ -5,7 +5,11 @@ built in Python and exported to AutoCAD. One command runs string sizing, plant s
 layout, DC voltage drop, a typical-year energy model, a quantity takeoff, automated QA/QC
 checks, and every drawing below.
 
-![Project sheet](out/project_sheet.png)
+![Sheet C-101 conceptual site plan](out/site_layout_sheet.png)
+
+*Sheet C-101, A1 at 1:1500. The geometry, title block, legend and notes come from `layout.py`. The
+DXF was then opened in Civil 3D (trial), dimensioned, saved as [`site_layout.dwg`](out/site_layout.dwg)
+and plotted to [`site_layout_sheet.pdf`](out/site_layout_sheet.pdf).*
 
 > **Conceptual only.** Equipment values come from real manufacturer datasheets (see
 > [Data sources](#data-sources)); the site is a placeholder parcel. Every assumption lives in
@@ -17,7 +21,7 @@ checks, and every drawing below.
 |---|---|---|
 | Design basis | [`basis.py`](basis.py) | Codes, specs and assumptions in one place |
 | String sizing + voltage window | [`electrical.py`](electrical.py), [`string_window.png`](out/string_window.png) | Electrical calculations |
-| Site layout (AutoCAD DXF + PNG) | [`layout.py`](layout.py), [`site_layout.dxf`](out/site_layout.dxf) | Conceptual greenfield layout |
+| Site layout (AutoCAD DXF with a plottable A1 sheet C-101: title block, 1:1500 viewport, legend, notes) | [`layout.py`](layout.py), [`site_layout.dxf`](out/site_layout.dxf), [`site_layout_sheet.pdf`](out/site_layout_sheet.pdf) | Conceptual greenfield layout, drawing production |
 | DC voltage drop from layout lengths | [`electrical.py`](electrical.py) | Electrical analysis |
 | Single-line diagram with load flow + short circuit (hand calcs) | [`electrical.py`](electrical.py), [`single_line_diagram.png`](out/single_line_diagram.png) | Preliminary electrical system modelling (the ETAP-style studies) |
 | Energy model, loss waterfall, tracker vs fixed | [`energy.py`](energy.py) | Preliminary production modelling |
@@ -27,6 +31,8 @@ checks, and every drawing below.
 | Automated QA/QC checks | [`main.py`](main.py), [`summary.txt`](out/summary.txt) | Package QA/QC, quality checklists |
 
 ## Results
+
+![Project sheet](out/project_sheet.png)
 
 | | |
 |---|---|
