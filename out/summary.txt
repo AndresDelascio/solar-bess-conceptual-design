@@ -48,6 +48,10 @@ Single-axis trackers, 1P, 3 strings    600        ea  87.5 m long, 6.51 m pitch
              BESS containers, 5 MWh      9        ea           45 MWh nameplate
 BESS power conversion (PCS), 2.5 MW      4        ea                10 MW total
 
+SCHEDULE (out/schedule.csv; durations and crew rates ASSUMED, build durations from the takeoff)
+  Notice to proceed week 56, COD week 130
+  Critical path: Concept design (this package) -> 30% design -> Main power transformer: order to delivery -> Main power transformer set, dress, test -> Commissioning and energization
+
 QA/QC CHECKS
   [PASS] Cold Voc string 1486 V <= 1500 V system max
   [PASS] Hot Vmp string 913 V >= MPPT min 880 V

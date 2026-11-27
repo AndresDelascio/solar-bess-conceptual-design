@@ -1,0 +1,26 @@
+activity,phase,weeks,lag,basis,start_wk,finish_wk,float_wk,critical
+Concept design (this package),Design,4,0,assumed,0,4,0,True
+"Geotech investigation, pile load tests",Development,10,0,assumed,4,14,56,False
+Interconnection studies and agreement,Development,52,0,assumed,4,56,43,False
+Permits and environmental approvals,Development,52,0,assumed,4,56,43,False
+30% design,Design,6,0,assumed,4,10,0,True
+60% design (pile design uses geotech),Design,8,0,assumed,14,22,56,False
+90% design,Design,6,0,assumed,22,28,67,False
+IFC drawings,Design,4,0,assumed,28,32,67,False
+Main power transformer: order to delivery,Procurement,104,0,assumed lead time,10,114,0,True
+Inverter skids: order to delivery,Procurement,40,0,assumed lead time,22,62,56,False
+Modules and trackers: order to delivery,Procurement,30,0,assumed lead time,22,52,58,False
+BESS: order to delivery,Procurement,36,0,assumed lead time,22,58,60,False
+Notice to proceed,Construction,0,0,milestone,56,56,43,False
+"Mobilize, roads, fence",Construction,11,0,"5,374 m at 150/day road + 2,829 m at 250/day fence",56,67,43,False
+Pile driving,Construction,6,-6,"6,000 piles at 200/day",61,67,43,False
+Tracker install,Construction,8,-3,600 trackers at 15/day,64,72,43,False
+Module install,Construction,6,-4,"45,000 modules at 1,500/day",68,74,43,False
+DC cabling and combiners,Construction,6,-3,"154,620 m at 6,000/day",71,77,43,False
+MV collector cable,Construction,6,0,"3,415 circuit-m at 120/day",67,73,47,False
+Inverter skids set,Construction,2,0,assumed,67,69,51,False
+BESS install,Construction,2,0,9 containers at 1/day,67,69,51,False
+Substation civil and structures,Construction,12,0,assumed,56,68,46,False
+"Main power transformer set, dress, test",Construction,6,0,assumed,114,120,0,True
+Commissioning and energization,Commissioning,10,0,assumed,120,130,0,True
+COD,Commissioning,0,0,milestone,130,130,0,True

@@ -64,4 +64,21 @@ GRID = dict(
     mv_breaker_ka=25,    # 34.5 kV switchgear interrupting rating
 )
 
+# --- Schedule (schedule.py), ALL ASSUMED typical values, to replace with vendor quotes,
+# utility timelines and the EPC contractor's crew rates ----------------------------------
+SCHEDULE = dict(
+    weeks=dict(            # fixed durations, weeks
+        concept=4, geotech=10, interconnection=52, permits=52,
+        design_30=6, design_60=8, design_90=6, ifc=4,
+        mpt_lead=104,      # HV power transformer, order to delivery (recent lead times are 1.5-3+ yr)
+        inverter_lead=40, pv_lead=30, bess_lead=36,
+        substation_civil=12, mpt_set=6, inverter_set=2, commissioning=10,
+    ),
+    per_day=dict(          # whole-site install rates per working day, drive build durations
+        road_m=150, fence_m=250, piles=200, trackers=15, modules=1500,
+        dc_cable_m=6000, mv_cable_m=120, bess_containers=1,
+    ),
+    days_per_week=5,
+)
+
 AUTHOR = "Andres Delascio"

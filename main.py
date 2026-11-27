@@ -1,7 +1,7 @@
 """Run the whole conceptual design:  python main.py   -> everything lands in out/
 
 Order mirrors how a designer works: size strings -> size plant -> lay it out -> check voltage
-drop -> model energy -> take off quantities -> QA/QC -> drawings and summary sheet.
+drop -> model energy -> take off quantities -> schedule -> QA/QC -> drawings and summary sheet.
 """
 import datetime
 from pathlib import Path
@@ -13,6 +13,7 @@ import basis as b
 import electrical
 import energy
 import layout
+import schedule
 
 OUT = Path(__file__).parent / "out"
 
@@ -55,6 +56,9 @@ def main():
         (f"BESS power conversion (PCS), {b.BESS['pcs_mw']} MW", bess["pcs"], "ea", f"{b.BESS['mw']} MW total"),
     ], columns=["item", "qty", "unit", "basis"], dtype=object)
     takeoff.to_csv(OUT / "takeoff.csv", index=False)
+
+    sch = schedule.cpm(schedule.activities(p, bess, lay))
+    sch.drop(columns="preds").to_csv(OUT / "schedule.csv")
 
     vd_total = vd["string"] + vd["feeder"]
     ac = electrical.ac_studies(bess)
@@ -119,6 +123,10 @@ def main():
         "QUANTITY TAKEOFF (out/takeoff.csv)",
         takeoff.to_string(index=False),
         "",
+        "SCHEDULE (out/schedule.csv; durations and crew rates ASSUMED, build durations from the takeoff)",
+        f"  Notice to proceed week {sch.loc['Notice to proceed', 'start_wk']:.0f}, COD week {sch.finish_wk.max():.0f}",
+        "  Critical path: " + " -> ".join(a for a in sch.index[sch.critical] if sch.loc[a, 'weeks']),
+        "",
         "QA/QC CHECKS",
         *[f"  [{'PASS' if ok else 'FAIL'}] {name}" for name, ok in checks.items()],
     ]
@@ -134,6 +142,7 @@ def main():
     energy.plot_monthly(energy.ac_mw(trk), energy.ac_mw(fix), p, OUT / "monthly_energy.png")
     energy.plot_waterfall(steps, OUT / "loss_waterfall.png")
     energy.plot_daily(trk, fix, p, wx, OUT / "daily_profiles.png")
+    schedule.plot(sch, OUT / "schedule.png")
     summary_sheet(s, p, bess, lay, mwh, spec_yield, vd_total, checks)
 
     assert all(checks.values()), "QA/QC check failed - see out/summary.txt"

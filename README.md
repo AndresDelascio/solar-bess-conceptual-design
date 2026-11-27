@@ -21,7 +21,7 @@ automated QA/QC.
   blocks) plus a 10 MW / 40 MWh battery, connected at 115 kV. Fenced area 48.7 ha.
 - **The design:** one Python run sizes the strings and plant, draws the layout, checks DC voltage
   drop, runs load flow and short-circuit hand calcs, models a typical year of energy, writes the
-  takeoff and fails if any of 9 QA/QC checks fails.
+  takeoff and a concept schedule, and fails if any of 9 QA/QC checks fails.
 - **The drawing:** the layout comes out as an AutoCAD DXF with a plottable A1 sheet, finished in
   Civil 3D (dimensions, DWG, PDF plot).
 - **The check:** the same plant rebuilt in PVsyst gives 5.9% less energy (monofacial) and 1.3% less
@@ -39,6 +39,7 @@ automated QA/QC.
 | Preliminary electrical system modelling (the ETAP studies) | Single-line diagram with load flow and short circuit, as hand calcs | [`single_line_diagram.png`](out/single_line_diagram.png) |
 | Preliminary production modelling | pvlib energy model, loss waterfall, tracker vs fixed, PVsyst cross-check | [`energy.py`](energy.py), [`pvsyst/`](pvsyst/) |
 | Quantity takeoff | 15 line items, each traced to a calc or the layout | [`takeoff.csv`](out/takeoff.csv) |
+| Schedules | Concept schedule from design to COD, with critical path; build durations from the takeoff | [`schedule.py`](schedule.py), [`schedule.png`](out/schedule.png) |
 | Package QA/QC with checklists | 9 automated checks; the run fails if one fails | [`main.py`](main.py), [`summary.txt`](out/summary.txt) |
 | One-page project summary | All results on one sheet | [`project_sheet.pdf`](out/project_sheet.pdf) |
 
@@ -175,7 +176,23 @@ Chart: [`pvsyst/compare.py`](pvsyst/compare.py).
 transformer, 5.4 km of road, 2.8 km of fence and the BESS equipment. Each line traces to a
 calculation or the layout.
 
-### 10. QA/QC (automated; the run fails if any check fails)
+### 10. Concept schedule
+[`schedule.py`](schedule.py) builds a critical-path schedule of 23 activities and 2 milestones from the start of concept
+design to commercial operation (COD), written to [`schedule.csv`](out/schedule.csv). Build durations
+come from the takeoff divided by crew rates (6,000 piles at 200 a day is 6 weeks). Every duration,
+lead time and crew rate is **assumed** and sits in `basis.SCHEDULE`.
+
+- **COD in week 130**, about 2.5 years. Notice to proceed is week 56, after permits and the
+  interconnection agreement.
+- **The main power transformer sets the date.** With an assumed 104-week lead time, ordered at
+  30% design, it arrives in week 114. Site work is finished by week 77, so construction has 43
+  weeks of float.
+- **What a planner would do with that:** order the transformer even earlier, or start site work
+  later to cut the time crews and equipment sit idle.
+
+![Concept schedule](out/schedule.png)
+
+### 11. QA/QC (automated; the run fails if any check fails)
 
 - [x] Cold Voc string ≤ 1,500 V system maximum
 - [x] Hot Vmp string ≥ inverter MPPT minimum
@@ -214,6 +231,8 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 - **At a solar plant the grid sets the fault current.** Inverters add only about 1.2× rated current.
   Hand calcs give the magnitudes; ETAP is needed for X/R, bus voltages and arc flash.
 - **Usable is not nameplate.** 40 MWh usable at 90% needs 45 MWh of containers.
+- **Long-lead equipment drives the schedule.** With a two-year transformer lead time, the build
+  itself isn't the critical path. The transformer order is.
 - **QA/QC works best when it can fail.** Writing the checks into the run means a bad change stops
   the package instead of slipping through.
 - **Label what is assumed.** Every number here is either from a datasheet, calculated, or marked
@@ -234,7 +253,9 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
   voltages), on an assumed grid fault level. Next: confirm the POI fault level with the utility,
   then run load flow, short circuit and arc flash (IEEE 1584) in ETAP. MV conductor ampacity
   isn't done.
-- No project schedule yet.
+- The schedule uses assumed durations and crew rates, with finish-to-start links only. Next: vendor
+  lead-time quotes, the utility's interconnection timeline, and a resource-loaded schedule in P6
+  or MS Project.
 - Code reference to confirm against the current edition: CSA C22.1 (Canadian Electrical Code)
   Section 64, as adopted by the Ontario Electrical Safety Code.
 
