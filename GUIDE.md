@@ -5,9 +5,6 @@ where to look in the code, a chart to study, an exercise, and a check question w
 answer hidden. Do them in order. Plan about 1–2 hours each; lessons 5 and 10 take longer
 because they use AutoCAD and PVsyst.
 
-**Working with Claude:** in this session, say "lesson 3" (or any number) and I'll walk you
-through it, answer questions, and quiz you before you move on.
-
 ---
 
 ## Part 0: Install the tools
