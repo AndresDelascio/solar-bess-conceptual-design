@@ -37,6 +37,7 @@ automated QA/QC.
 | Code and spec review | Datasheet values, ASHRAE design temperatures, 1,500 V system limit, 125% Isc design current, CSA C22.1 Section 64 noted for review | [`basis.py`](basis.py) |
 | Calculations and electrical analysis | String sizing, plant sizing, DC voltage drop, BESS sizing | [`electrical.py`](electrical.py) |
 | Preliminary electrical system modelling (the ETAP studies) | Single-line diagram with load flow and short circuit, as hand calcs | [`single_line_diagram.png`](out/single_line_diagram.png) |
+| Single-line diagram sheet | A1 sheet E-001 in AutoCAD: every device a block with its ratings as attributes, discipline layers, load flow and fault tags, plotted PDF | [`E-001_single_line.dwg`](out/E-001_single_line.dwg), [`E-001_single_line.pdf`](out/E-001_single_line.pdf) |
 | Preliminary production modelling | pvlib energy model, loss waterfall, tracker vs fixed, PVsyst cross-check | [`energy.py`](energy.py), [`pvsyst/`](pvsyst/) |
 | Quantity takeoff | 15 line items, each traced to a calc or the layout | [`takeoff.csv`](out/takeoff.csv) |
 | Schedules | Concept schedule from design to COD, with critical path; build durations from the takeoff | [`schedule.py`](schedule.py), [`schedule.png`](out/schedule.png) |
@@ -48,7 +49,7 @@ automated QA/QC.
 | Software | Licence | Used for |
 |---|---|---|
 | Python 3 with pvlib, ezdxf, matplotlib | Open source | All calculations, the energy model, the DXF drawing and every chart |
-| AutoCAD Civil 3D | Trial | Opened the generated DXF, added dimensions, saved the DWG, set up the page and plotted the A1 PDF |
+| AutoCAD Civil 3D | Trial | Opened the generated DXF, added dimensions, saved the DWG, set up the page and plotted the A1 PDF. Also used for sheet E-001 |
 | PVsyst 8.1.8 | Trial | Energy cross-check with Meteonorm 9.0 weather, monofacial and bifacial runs |
 | PVGIS (EU JRC) | Free web service | Typical-year weather for the Python energy model |
 | ETAP | **Not used** | Its two concept-stage studies (load flow, short circuit) are done by hand in [`electrical.py`](electrical.py); [what ETAP would add](#electrical-studies-the-etap-scope) is listed |
@@ -70,7 +71,7 @@ verification. The QA/QC run and the PVsyst model are the two independent checks 
 | Load flow | 30.5 MVA export, main power transformer 93% loaded |
 | Fault current | 10.2 kA at the 115 kV POI, 6.3 kA on the 34.5 kV bus (grid strength **assumed**) |
 | Land | 48.7 ha (120 acres) fenced |
-| BESS | 9 × 5 MWh containers, 4 × 2.5 MW PCS, AC-coupled at 34.5 kV |
+| BESS | 9 × 5 MWh containers, 4 × 2.5 MW PCS, 4 × 2.75 MVA transformers, AC-coupled at 34.5 kV |
 
 ![Project sheet](out/project_sheet.png)
 
@@ -128,6 +129,15 @@ and ETAP was not used.
   impedance, protection coordination and arc flash (IEEE 1584).
 
 ![Single-line diagram](out/single_line_diagram.png)
+
+The same diagram is drawn as A1 sheet E-001 in AutoCAD, to the spec in
+[`docs/E-001_drafting_brief.md`](docs/E-001_drafting_brief.md). Each device is a block with its ratings
+stored as attributes, on E- and G- discipline layers, with the C-101 title block.
+
+![Sheet E-001 single-line diagram](out/E-001_single_line.png)
+
+*Sheet E-001, A1, NTS. Drafted in AutoCAD and checked against the drafting brief. Saved as [`E-001_single_line.dwg`](out/E-001_single_line.dwg)
+and plotted to [`E-001_single_line.pdf`](out/E-001_single_line.pdf).*
 
 ### 7. Energy model
 pvlib on a PVGIS typical year, with backtracking trackers and PVWatts-style losses.
@@ -288,4 +298,5 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 
 The first run downloads typical-year weather from PVGIS and caches it in `out/tmy.csv`. To use
 your own parcel, change `SITE` in `basis.py` and delete `out/tmy.csv`. Open `out/site_layout.dxf`
-in AutoCAD or Civil 3D and click the **C-101 SITE PLAN** layout tab to see the sheet.
+in AutoCAD or Civil 3D and click the **C-101 SITE PLAN** layout tab to see the sheet. Sheet E-001 is
+**out/E-001_single_line.dwg** (layout tab **E-001 SINGLE-LINE**); it is drawn by hand, so `main.py` does not rewrite it.

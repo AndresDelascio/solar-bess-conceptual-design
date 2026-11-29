@@ -175,7 +175,7 @@ def plot_sld(s, p, bess, ac, path):
     box(8, yb, f"BESS\n{bess['containers']} x {b.BESS['container_mwh']:.0f} MWh containers\n"
                f"{bess['usable_mwh']} MWh usable", fc="#E3ECF8")
     box(25, yb, f"PCS\n{bess['pcs']} x {b.BESS['pcs_mw']} MW", fc="#E3ECF8")
-    xfmr(42, yb, f"{inv['v_ac_kv']}/{b.MV_KV} kV")
+    xfmr(42, yb, f"{bess['pcs']} x {b.BESS['xfmr_mva']} MVA\n{inv['v_ac_kv']}/{b.MV_KV} kV")
     flow(54, yb + 0.3, f"{ac['bess_mva']:.1f} MVA, {ac['i_bess_mv']:.0f} A")
     wire((15, yb), (18, yb))
     wire((32, yb), (38.8, yb))

@@ -52,7 +52,8 @@ LOSSES = dict(soiling=2, shading=1, snow=3, mismatch=1, wiring=2, connections=0.
 MV_KV = 34.5         # collector system voltage
 POI_KV = 115         # point of interconnection (transmission)
 MPT_MVA = 33         # main power transformer (top rating)
-BESS = dict(mw=10, hours=4, usable=0.90, container_mwh=5.0, pcs_mw=2.5)  # AC-coupled on the MV bus
+BESS = dict(mw=10, hours=4, usable=0.90, container_mwh=5.0, pcs_mw=2.5,  # AC-coupled on the MV bus
+            xfmr_mva=2.75)  # one 0.6/34.5 kV transformer per PCS skid: 2.5 MW / 0.95 PF = 2.63 MVA -> next standard size
 # AC study inputs, ALL ASSUMED typical values. Replace with the utility's fault level at the POI
 # and the transformer test reports once they exist.
 GRID = dict(
