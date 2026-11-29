@@ -1,6 +1,6 @@
 # Learning Guide: Solar + BESS Conceptual Design
 
-This guide teaches the whole project in 10 lessons. Each lesson has a short concept section,
+This guide teaches the whole project in 13 lessons. Each lesson has a short concept section,
 where to look in the code, a chart to study, an exercise, and a check question with the
 answer hidden. Do them in order. Plan about 1–2 hours each; lessons 5 and 10 take longer
 because they use AutoCAD and PVsyst.
@@ -44,15 +44,16 @@ python -m venv .venv
 ```
 
 3. VS Code may ask "Select interpreter". Pick the one that shows `.venv`.
-4. Success: the terminal prints the summary and ends with 8 `[PASS]` lines, and `out/` fills with drawings.
+4. Success: the terminal prints the summary and ends with 9 `[PASS]` lines, and `out/` fills with drawings.
 
 **How the code is organized:** one file per topic, run in the order a designer works.
 
 ```
 basis.py       every input (the only file you normally edit)
-electrical.py  string sizing, plant sizing, voltage drop, BESS, string chart, single-line diagram
-layout.py      site layout -> DXF for AutoCAD + PNG
+electrical.py  string sizing, plant sizing, voltage drop, BESS, AC studies, string chart, single-line diagram
+layout.py      site layout -> DXF for AutoCAD (with the A1 sheet C-101) + PNG
 energy.py      weather, pvlib simulation, energy charts
+schedule.py    critical-path schedule, design to COD
 main.py        runs everything, takeoff, QA/QC checks, summary sheet
 out/           all results (regenerated each run)
 ```
@@ -297,7 +298,7 @@ same change failed at 3.02%: the real module's lower current and higher voltage 
 <details><summary>Check yourself: where does ETAP fit in?</summary>
 
 ETAP takes the single-line diagram and runs AC studies: load flow, short circuit, protection
-coordination and arc flash. That's the next step after a conceptual SLD like this one.
+coordination and arc flash. This project does the first two by hand instead (Lesson 11).
 </details>
 
 ---
@@ -351,7 +352,7 @@ from. Every line must trace back to a calc or a drawing.
 
 **Goal:** check your own work before anyone else does.
 
-**Automated (in `main.py`)**: 8 checks, and the run fails loudly if any fail. Note the
+**Automated (in `main.py`)**: 9 checks, and the run fails loudly if any fail. Note the
 *cross-check* type: the tracker count in the drawing must equal the tracker count in the calc.
 Two independent paths agreeing is strong evidence both are right.
 
@@ -387,3 +388,163 @@ Menu names vary slightly by PVsyst version, so follow them in spirit:
 7. Write the result in the README: "PVsyst (Meteonorm): X kWh/kWp vs pvlib (ERA5): 1,639 kWh/kWp (−Y%), mainly due to …"
 
 Expect PVsyst to come out lower. Explaining *why* is worth more than matching exactly.
+
+---
+
+## Lesson 11: Load flow and short circuit (the ETAP studies, by hand)
+
+**Goal:** explain the blue and red numbers on the single-line diagram.
+
+**Concept: load flow.** Load flow means how much current each branch carries at full export. Three-phase current is
+`I = S ÷ (√3 × V)`, where S is apparent power in MVA and V is line voltage in kV. The answer is in kA.
+
+```
+Each PV block:  4.0 MVA (the inverter rating caps it, whatever the DC side makes)
+BESS:           4 PCS × 2.5 MW ÷ 0.95 PF = 10.5 MVA
+Export:         5 × 4.0 + 10.5 = 30.5 MVA  → MPT loading 30.5 ÷ 33 = 93%
+
+PV feeder at 34.5 kV:  4.0 ÷ (1.732 × 34.5) =    67 A
+Same block at 0.6 kV:  4.0 ÷ (1.732 × 0.6)  = 3,849 A   (why we step up the voltage)
+Into the MPT, 34.5 kV: 30.5 ÷ (1.732 × 34.5) =  511 A
+At the 115 kV POI:     30.5 ÷ (1.732 × 115)  =  153 A
+```
+
+**Concept: short circuit, MVA method.** Each element becomes a short-circuit MVA, rating ÷ impedance
+in per-unit. Elements in series combine like resistors in parallel. Sources feeding the same bus add.
+
+```
+Grid at POI (ASSUMED):        2,000 MVA
+MPT:                          33 ÷ 0.08 = 412.5 MVA
+Inverters (1.2 × rated):      1.2 × 30.5 = 36.6 MVA
+
+POI bus:      2,000 + 36.6                            = 2,037 MVA → 10.2 kA at 115 kV
+34.5 kV bus:  1 ÷ (1/2,000 + 1/412.5) = 342, + 36.6   =   379 MVA →  6.3 kA (breakers 25 kA)
+0.6 kV bus:   block transformer 4.0 ÷ 0.06 = 66.7 MVA
+              upstream 379 − 4.8 (this block's own inverter is on the LV side, so take it out)
+              1 ÷ (1/374 + 1/66.7) = 56.6, + 4.8 own   =  61.4 MVA → 59 kA at 0.6 kV
+```
+
+Notice that the transformer impedance does most of the work. It chokes 2,000 MVA of grid down to about 340 MVA.
+
+**In the code:** `ac_studies()` and `plot_sld()` in [electrical.py](electrical.py). The inputs are `basis.GRID`, and every one of them is assumed.
+
+**Look at:** [out/single_line_diagram.png](out/single_line_diagram.png). Blue is load flow, red is fault current.
+
+**Exercise 1.** Set `GRID["sc_mva"] = 5000` (a much stronger grid) and run.
+
+<details><summary>Answer</summary>
+
+POI fault rises from 10.2 to **25.3 kA**, but the 34.5 kV bus only goes from 6.3 to **7.0 kA** and the
+0.6 kV bus barely moves (59.9 kA). The MPT impedance limits what reaches the plant. The 115 kV
+breakers are the utility's concern; the plant's 25 kA MV switchgear is still fine.
+</details>
+
+**Exercise 2.** Set `BESS["mw"] = 15` and run.
+
+<details><summary>Answer</summary>
+
+Export becomes 20 + 6 × 2.5 ÷ 0.95 = 35.8 MVA, which loads the 33 MVA MPT to **108.5%**. The QA check
+"MPT ≥ PV + BESS export" **fails** and the run stops. Fixes: a bigger MPT (e.g. 40 MVA), or a plant
+controller that caps total export at the interconnection limit.
+</details>
+
+<details><summary>Check yourself: why do inverters add only 1.2× rated current to a fault?</summary>
+
+A generator's spinning magnetic field pushes 5–10× rated current into a fault. An inverter is power
+electronics, and its controls limit current to protect its own switches, to about 1.1–1.2×. So at a solar
+plant **the grid sets the fault current**, and a weak grid can make faults hard to detect.
+</details>
+
+---
+
+## Lesson 12: The drawing sheet C-101 (AutoCAD / Civil 3D)
+
+**Goal:** know how a plotted construction-style sheet is built, and say it the way a drafter would.
+
+**Concept.**
+- **Model space** is the site at 1:1, in metres. Every tracker, road and fence is drawn at true size on a named layer.
+- **Paper space** is the sheet: ISO A1, 841 × 594 mm. A **viewport** is a window cut into the
+  sheet that shows model space at a set scale.
+- **Scale 1:1500** means 1 mm on paper = 1.5 m on site. The 821 m fence is 547 mm on paper. The viewport is
+  631 × 574 mm (the sheet minus border and the 180 mm title strip), so the site fits.
+- The **title strip** holds the sheet number, revision, scale, date, the revision block, general notes, the legend, a north
+  arrow and a scale bar. The legend swatches are drawn on each layer, so they plot in that layer's colour.
+- **Layers** carry colour and plot settings. The VIEWPORT layer is set to *no plot*, so the frame shows
+  on screen but not on paper. The DIMENSIONS layer is created empty because dimensions were added
+  by hand in Civil 3D.
+- **The workflow:** Python writes the DXF. Civil 3D opens it and adds dimensions (fence 821 × 593.3 m,
+  row pitch 6.5 m, setback 15 m). It saves the DWG and plots to PDF with a saved page setup (DWG to PDF, A1, 1:1).
+  Rerunning `main.py` overwrites the DXF, but the dimensions live only in the DWG.
+
+**In the code:** `SHEET`, `to_dxf()` and `_sheet()` in [layout.py](layout.py).
+
+**Look at:** [out/site_layout_sheet.pdf](out/site_layout_sheet.pdf). Open [out/site_layout.dwg](out/site_layout.dwg)
+in Civil 3D and click the **C-101 SITE PLAN** tab.
+
+**Exercise.** Say the site grew to 1,200 m east-west. Does it still fit at 1:1500? If not, what standard scale?
+
+<details><summary>Answer</summary>
+
+1,200 m ÷ 1.5 = 800 mm, wider than the 631 mm viewport, so no. You need at least 1,200 ÷ 0.631 =
+1:1,902, so go to the next standard scale, **1:2000** (600 mm). Change `SHEET["scale"]` and the viewport,
+scale bar and title block all update.
+</details>
+
+<details><summary>Check yourself: why draw in model space at 1:1 instead of drawing at sheet size?</summary>
+
+So every measurement taken off the drawing is real (a 6 m road measures 6 m), and the same model can
+go on several sheets at different scales: an overall plan at 1:1500 and a detail at 1:200.
+</details>
+
+---
+
+## Lesson 13: The concept schedule (critical path)
+
+**Goal:** explain what sets the COD date and what a planner would do about it.
+
+**Concept.**
+- **The network.** Each activity has a duration and predecessors. Finish-to-start means it starts when they finish.
+  A **negative lag** lets work overlap, as when piling starts once half the roads are in.
+- **Forward pass:** early start = the latest predecessor finish + lag. Early finish = early start + duration.
+- **Backward pass:** from the end date, work back to each activity's latest allowed finish.
+- **Total float** = late finish − early finish. **Float 0 = critical path.** A one-week delay there moves COD one week.
+- **Build durations come from the takeoff:** 6,000 piles ÷ 200 a day ÷ 5 days = **6 weeks**. A bigger
+  plant automatically gets a longer build.
+
+**The result:** COD in **week 130** (about 2.5 years).
+
+| | Weeks | Float |
+|---|---|---|
+| Concept → 30% design | 0 → 10 | 0 |
+| **MPT order to delivery** (assumed 104-week lead) | 10 → 114 | 0 |
+| MPT set, dress, test → commissioning → COD | 114 → 130 | 0 |
+| Permits, interconnection → notice to proceed | 4 → 56 | 43 |
+| Site build (roads → piles → trackers → modules → DC cable) | 56 → 77 | 43 |
+
+Construction is done in week 77 and then waits 43 weeks for the transformer. Also note that 60% design starts
+in week 14, not 10, because pile design waits for the geotech results.
+
+**In the code:** `activities()` (the network), `cpm()` (forward and backward pass) and `plot()` in
+[schedule.py](schedule.py). `python schedule.py` runs a 3-activity self-check of the CPM math. Inputs
+are in `basis.SCHEDULE`, and all of them are assumed.
+
+**Look at:** [out/schedule.png](out/schedule.png) (critical bars outlined in black) and [out/schedule.csv](out/schedule.csv).
+
+**Exercise.** Set `SCHEDULE["weeks"]["mpt_lead"] = 52` and run. What is the new COD and critical path?
+Then work out, without running, the lead time at which the transformer stops being critical.
+
+<details><summary>Answer</summary>
+
+COD moves to **week 87**, and the critical path flips to concept → interconnection agreement → permits →
+notice to proceed → roads → piles → trackers → modules → DC cabling → commissioning.
+
+The crossover: commissioning starts at the later of the site build finishing (week 77) and the MPT being
+set (10 + lead + 6). They tie at **lead = 61 weeks**. Any longer and the transformer drives COD.
+</details>
+
+<details><summary>Check yourself: why order the transformer at 30% design, not at IFC?</summary>
+
+Its lead time is longer than everything else, and its specification (MVA, voltages, impedance) is fixed at
+30%. Waiting for IFC would add 22 weeks to COD. The risk is that a late change, such as a bigger BESS
+(Lesson 11, Exercise 2), changes the rating after the order is placed.
+</details>
