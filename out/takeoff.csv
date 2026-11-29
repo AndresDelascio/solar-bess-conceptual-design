@@ -10,6 +10,7 @@ DC combiner boxes,75,ea,24 strings max
 "MV collector cable, 34.5 kV",3410,circuit-m,"radial, along roads"
 Main power transformer,1,ea,"34.5/115 kV, 33 MVA"
 "Access roads, 6 m wide",5370,m,ring + spine + block roads
+"Tracker grading, cut / fill","1,109 / 1,237",m3,"72 trackers > 10 m3, from lidar (grading.py)"
 Perimeter fence,2830,m,from layout
 Fenced area,48.7,ha,120 acres
 "BESS containers, 5 MWh",9,ea,45 MWh nameplate

@@ -1,7 +1,8 @@
 """Run the whole conceptual design:  python main.py   -> everything lands in out/
 
 Order mirrors how a designer works: size strings -> size plant -> lay it out -> check voltage
-drop -> model energy -> take off quantities -> schedule -> QA/QC -> drawings and summary sheet.
+drop -> check it on real terrain -> model energy -> take off quantities -> schedule -> QA/QC ->
+drawings and summary sheet.
 """
 import datetime
 from pathlib import Path
@@ -12,6 +13,7 @@ import pandas as pd
 import basis as b
 import electrical
 import energy
+import grading
 import layout
 import schedule
 
@@ -26,6 +28,11 @@ def main():
     lay = layout.build(s, p, bess)
     vd = electrical.voltage_drop(s, lay["string_worst_m"], lay["feeder_worst_m"])
     dcac = p["dc_kw"] / p["ac_kw"]
+    ground = grading.ground(OUT / "dtm.tif", lay)            # NRCan 1 m lidar, downloaded on first run
+    trk_grade = grading.trackers(lay, ground)
+    grd = grading.summary(trk_grade)
+    gr = b.GRADING
+    c3d = grading.export_landxml(ground, lay, trk_grade, OUT / "c102_surfaces.xml")   # Civil 3D EG + FG (gitignored)
 
     wx = energy.weather(OUT / "tmy.csv")
     trk = energy.simulate(energy.tracker_mount(), p, wx)
@@ -49,6 +56,8 @@ def main():
         (f"MV collector cable, {b.MV_KV} kV", int(round(lay["mv_circuit_m"], -1)), "circuit-m", "radial, along roads"),
         ("Main power transformer", 1, "ea", f"{b.MV_KV}/{b.POI_KV} kV, {b.MPT_MVA} MVA"),
         (f"Access roads, {b.ROAD_W:.0f} m wide", int(round(lay["road_m"], -1)), "m", "ring + spine + block roads"),
+        ("Tracker grading, cut / fill", f"{grd['cut_m3']:,.0f} / {grd['fill_m3']:,.0f}", "m3",
+         f"{grd['graded']} trackers > {gr['minor_m3']} m3, from lidar (grading.py)"),
         ("Perimeter fence", int(round(lay["fence_m"], -1)), "m", "from layout"),
         ("Fenced area", round(lay["area_ha"], 1), "ha", f"{lay['area_ha'] * 2.471:.0f} acres"),
         (f"BESS containers, {b.BESS['container_mwh']:.0f} MWh", bess["containers"], "ea",
@@ -76,6 +85,9 @@ def main():
         f"MPT {b.MPT_MVA} MVA >= PV + BESS export {export_mva:.1f} MVA": b.MPT_MVA >= export_mva,
         f"34.5 kV bus fault {ac['ka_mv']:.1f} kA <= {b.GRID['mv_breaker_ka']} kA breaker rating":
             ac["ka_mv"] <= b.GRID["mv_breaker_ka"],
+        f"Tracker ground slope N-S max {grd['ns_max']:.1f}% <= {gr['ns_slope_max_pct']:g}%, "
+        f"E-W max {grd['ew_max']:.1f}% <= {gr['ew_slope_max_pct']:g}% (lidar)":
+            grd["over_ns"] == 0 and grd["over_ew"] == 0,
         f"Specific yield {spec_yield:.0f} kWh/kWp within 1100-1700 (S. Ontario sanity range)":
             1100 <= spec_yield <= 1700,
     }
@@ -96,6 +108,19 @@ def main():
         "LAYOUT",
         f"  Fence {lay['fence_w']:.0f} x {lay['fence_h']:.0f} m = {lay['area_ha']:.1f} ha; "
         f"tracker {lay['tracker_len']:.1f} m long, row pitch {lay['pitch']:.2f} m (GCR {b.TRACKER['gcr']})",
+        "",
+        "TERRAIN AND GRADING (NRCan 1 m lidar DTM; tracker limits ASSUMED, see basis.GRADING)",
+        f"  Fence SW corner at UTM 17N {ground['e0']} E, {ground['n0']} N; ground "
+        f"{ground['z'].min():.1f}-{ground['z'].max():.1f} m (CGVD2013)",
+        f"  Tracker N-S slope max {grd['ns_max']:.1f}% (95th pct {grd['ns_p95']:.1f}%), "
+        f"E-W max {grd['ew_max']:.1f}% (95th pct {grd['ew_p95']:.1f}%)",
+        f"  Grading to +/-{gr['reveal_tol_m']} m pile reveal: cut {grd['cut_m3']:,.0f} m3, fill {grd['fill_m3']:,.0f} m3; "
+        f"{grd['graded']} of {len(trk_grade)} trackers need > {gr['minor_m3']} m3",
+        "  By block (cut / fill m3): " + ", ".join(f"{k}: {c:,.0f} / {f:,.0f}" for k, (c, f) in grd["blocks"].items()),
+        f"  Civil 3D surfaces (out/c102_surfaces.xml): EG + FG over the {c3d['trackers']} graded trackers, "
+        f"{c3d['points']:,} points; their cut / fill {c3d['cut_m3']:,.0f} / {c3d['fill_m3']:,.0f} m3, "
+        f"TIN {c3d['tin_cut_m3']:,.0f} / {c3d['tin_fill_m3']:,.0f} m3 (the C-102 volume surface should match the TIN)",
+        "  Roads, pads and drainage not graded here",
         "",
         "DC VOLTAGE DROP (worst-case circuit, STC operating point)",
         f"  String {vd['string']:.2f}% over {lay['string_worst_m']:.0f} m ({b.STRING_WIRE['name']})",
@@ -139,6 +164,7 @@ def main():
     electrical.plot_sld(s, p, bess, ac, OUT / "single_line_diagram.png")
     layout.plot(lay, OUT / "site_layout.png", f"Conceptual site layout, {plant}, {b.SITE['name']}")
     layout.to_dxf(lay, OUT / "site_layout.dxf", p, bess)
+    grading.plot(ground, lay, trk_grade, OUT / "grading_slope_map.png")
     energy.plot_monthly(energy.ac_mw(trk), energy.ac_mw(fix), p, OUT / "monthly_energy.png")
     energy.plot_waterfall(steps, OUT / "loss_waterfall.png")
     energy.plot_daily(trk, fix, p, wx, OUT / "daily_profiles.png")
@@ -162,7 +188,7 @@ def summary_sheet(s, p, bess, lay, mwh, spec_yield, vd_total, checks):
     fig.suptitle(f"{p['ac_kw'] / 1000:.0f} MWac Solar + {b.BESS['mw']} MW / {bess['usable_mwh']} MWh BESS "
                  f"- Conceptual Design", fontsize=15, weight="bold", x=0.02, ha="left")
     fig.text(0.02, 0.9, f"{b.SITE['name']}  |  {b.AUTHOR}  |  {datetime.date.today():%B %Y}  |  "
-                          "Python, pvlib, AutoCAD (DXF)", fontsize=9, color="dimgray")
+                          "Python, pvlib, AutoCAD, Civil 3D", fontsize=9, color="dimgray")
     facts = [
         ("DC / AC", f"{p['dc_kw'] / 1000:.1f} MWdc / {p['ac_kw'] / 1000:.0f} MWac ({p['dc_kw'] / p['ac_kw']:.2f})"),
         ("Modules", f"{p['modules']:,} x {b.MODULE['p_w']} W, {s['n']}/string"),

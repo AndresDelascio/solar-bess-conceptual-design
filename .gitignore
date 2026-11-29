@@ -6,3 +6,5 @@ out/tmy.csv
 *.dwl
 *.dwl2
 *.bak
+out/dtm.tif
+out/c102_surfaces.xml

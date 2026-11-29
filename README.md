@@ -5,7 +5,7 @@ a solar designer would: design basis, electrical calculations, site layout, an A
 drawing sheet, electrical studies, an energy model cross-checked in PVsyst, a quantity takeoff and
 automated QA/QC.
 
-**Design software:** **AutoCAD** (single-line diagram sheet E-001), **Civil 3D** (site plan sheet C-101)
+**Design software:** **AutoCAD** (single-line diagram sheet E-001), **Civil 3D** (site plan C-101, grading plan C-102 on lidar surfaces)
 and **PVsyst** (energy model cross-check), with Python (pvlib, ezdxf) for the calculations.
 
 ![Sheet C-101 conceptual site plan](out/site_layout_sheet.png)
@@ -15,7 +15,8 @@ and **PVsyst** (energy model cross-check), with Python (pvlib, ezdxf) for the ca
 [`site_layout.dwg`](out/site_layout.dwg) and plotted to [`site_layout_sheet.pdf`](out/site_layout_sheet.pdf).*
 
 > **Conceptual only.** Equipment values come from real manufacturer datasheets (see
-> [Data sources](#data-sources)); the site is a placeholder parcel. Every assumption lives in
+> [Data sources](#data-sources)). The parcel is a concept site on real farmland near Cayuga, with the
+> ground from NRCan lidar; it has no survey, title or setbacks. Every assumption lives in
 > [`basis.py`](basis.py), and changing it recalculates everything.
 
 ## Synopsis
@@ -24,9 +25,12 @@ and **PVsyst** (energy model cross-check), with Python (pvlib, ezdxf) for the ca
   blocks) plus a 10 MW / 40 MWh battery, connected at 115 kV. Fenced area 48.7 ha.
 - **The design:** one Python run sizes the strings and plant, draws the layout, checks DC voltage
   drop, runs load flow and short-circuit hand calcs, models a typical year of energy, writes the
-  takeoff and a concept schedule, and fails if any of 9 QA/QC checks fails.
-- **The drawings:** two A1 sheets. C-101 site plan: the layout comes out as a DXF and is finished in
-  Civil 3D (dimensions, DWG, PDF plot). E-001 single-line diagram: drafted in AutoCAD with attributed
+  takeoff and a concept schedule, and fails if any of 10 QA/QC checks fails.
+- **The ground:** every tracker is checked against 1 m lidar terrain. The steepest is 3.5% along the
+  tracker and 6.7% across rows; tracker grading is 1,109 m³ cut and 1,237 m³ fill.
+- **The drawings:** three A1 sheets. C-101 site plan: the layout comes out as a DXF and is finished in
+  Civil 3D (dimensions, DWG, PDF plot). C-102 grading plan: lidar surfaces and a TIN volume surface in
+  Civil 3D, whose 816 m³ cut / 855 m³ fill matches the Python check. E-001 single-line diagram: drafted in AutoCAD with attributed
   blocks, load flow and fault current tags.
 - **The check:** the same plant rebuilt in PVsyst gives 5.9% less energy (monofacial) and 1.3% less
   (bifacial). The gap is explained by the weather data, not the model.
@@ -39,13 +43,15 @@ and **PVsyst** (energy model cross-check), with Python (pvlib, ezdxf) for the ca
 | Conceptual site layout (solar + BESS) | 5 blocks, 600 trackers, roads, fence, substation / BESS / laydown yard | [`layout.py`](layout.py), [`site_layout.dxf`](out/site_layout.dxf) |
 | Drafting in AutoCAD / Civil 3D | A1 sheet C-101: title block, 1:1500 viewport, legend, notes, dimensions, plotted PDF | [`site_layout.dwg`](out/site_layout.dwg), [`site_layout_sheet.pdf`](out/site_layout_sheet.pdf) |
 | Code and spec review | Datasheet values, ASHRAE design temperatures, 1,500 V system limit, 125% Isc design current, CSA C22.1 Section 64 noted for review | [`basis.py`](basis.py) |
+| Terrain and grading check | Every tracker against NRCan 1 m lidar: N-S and E-W slope, cut and fill per tracker, slope map, Civil 3D surfaces (LandXML) | [`grading.py`](grading.py), [`grading_slope_map.png`](out/grading_slope_map.png) |
+| Grading plan sheet | A1 sheet C-102 in Civil 3D: existing-ground contours, TIN volume surface (cut/fill), volume table checked against the Python numbers | [`C-102_grading.dwg`](out/C-102_grading.dwg), [`C-102_grading.pdf`](out/C-102_grading.pdf) |
 | Calculations and electrical analysis | String sizing, plant sizing, DC voltage drop, BESS sizing | [`electrical.py`](electrical.py) |
 | Preliminary electrical system modelling (the ETAP studies) | Single-line diagram with load flow and short circuit, as hand calcs | [`single_line_diagram.png`](out/single_line_diagram.png) |
 | Single-line diagram sheet | A1 sheet E-001 in AutoCAD: every device a block with its ratings as attributes, discipline layers, load flow and fault tags, plotted PDF | [`E-001_single_line.dwg`](out/E-001_single_line.dwg), [`E-001_single_line.pdf`](out/E-001_single_line.pdf) |
 | Preliminary production modelling | pvlib energy model, loss waterfall, tracker vs fixed, PVsyst cross-check | [`energy.py`](energy.py), [`pvsyst/`](pvsyst/) |
-| Quantity takeoff | 15 line items, each traced to a calc or the layout | [`takeoff.csv`](out/takeoff.csv) |
+| Quantity takeoff | 16 line items, each traced to a calc or the layout | [`takeoff.csv`](out/takeoff.csv) |
 | Schedules | Concept schedule from design to COD, with critical path; build durations from the takeoff | [`schedule.py`](schedule.py), [`schedule.png`](out/schedule.png) |
-| Package QA/QC with checklists | 9 automated checks; the run fails if one fails | [`main.py`](main.py), [`summary.txt`](out/summary.txt) |
+| Package QA/QC with checklists | 10 automated checks; the run fails if one fails | [`main.py`](main.py), [`summary.txt`](out/summary.txt) |
 | One-page project summary | All results on one sheet | [`project_sheet.pdf`](out/project_sheet.pdf) |
 
 ## Software used
@@ -54,10 +60,10 @@ and **PVsyst** (energy model cross-check), with Python (pvlib, ezdxf) for the ca
 |---|---|---|
 | Python 3 with pvlib, ezdxf, matplotlib | Open source | All calculations, the energy model, the DXF drawing and every chart |
 | AutoCAD 2027 | Trial | Sheet E-001 single-line diagram: device blocks with attributes, discipline layers, 1:1 viewport, A1 PDF plot |
-| Civil 3D | Trial | Sheet C-101 site plan: opened the generated DXF, added dimensions, saved the DWG, set up the page and plotted the A1 PDF |
+| Civil 3D | Trial | Sheet C-101 site plan: opened the generated DXF, added dimensions, saved the DWG, set up the page and plotted the A1 PDF. Sheet C-102 grading plan: LandXML surfaces, TIN volume surface, cut/fill banding, volume table, A1 PDF |
 | PVsyst 8.1.8 | Trial | Energy cross-check with Meteonorm 9.0 weather, monofacial and bifacial runs |
 | PVGIS (EU JRC) | Free web service | Typical-year weather for the Python energy model |
-| ETAP | **Not used** | Its two concept-stage studies (load flow, short circuit) are done by hand in [`electrical.py`](electrical.py); [what ETAP would add](#electrical-studies-the-etap-scope) is listed |
+| ETAP | **Not used** | Its two concept-stage studies (load flow, short circuit) are done by hand in [`electrical.py`](electrical.py); [what ETAP would add](#7-electrical-studies-the-etap-scope) is listed |
 | Git and GitHub | Free | Version control |
 
 How it was made: human-led engineering with AI-assisted implementation (Claude Code) and manual
@@ -76,6 +82,7 @@ verification. The QA/QC run and the PVsyst model are the two independent checks 
 | Load flow | 30.5 MVA export, main power transformer 93% loaded |
 | Fault current | 10.2 kA at the 115 kV POI, 6.3 kA on the 34.5 kV bus (grid strength **assumed**) |
 | Land | 48.7 ha (120 acres) fenced |
+| Terrain | Ground 188.3 to 196.1 m (lidar). Steepest tracker 3.5% N-S, 6.7% E-W. Grading 1,109 m³ cut / 1,237 m³ fill, 72 of 600 trackers |
 | BESS | 9 × 5 MWh containers, 4 × 2.5 MW PCS, 4 × 2.75 MVA transformers, AC-coupled at 34.5 kV |
 
 ![Project sheet](out/project_sheet.png)
@@ -112,12 +119,45 @@ and plotted with a saved page setup (DWG to PDF, ISO A1, 1:1) to
 [`site_layout_sheet.pdf`](out/site_layout_sheet.pdf), shown at the top. Rerunning `main.py`
 rewrites the DXF; the dimensions live only in the DWG.
 
-### 5. DC voltage drop
+### 5. Terrain check on real ground
+[`grading.py`](grading.py) downloads the NRCan 1 m lidar terrain model (HRDEM, bare earth) for the
+fence plus a 100 m buffer and checks every tracker against it. Inside the fence the ground runs
+from 188.3 to 196.1 m.
+
+For each tracker it fits a straight line to the ground along the tracker, because the torque tube
+can't bend, and holds that line to the 8% north-south limit. Ground within ±0.25 m of the line is
+taken up by pile reveal; anything beyond that is cut or fill over a 3 m strip. East-west slope is
+measured between neighbouring rows.
+
+- **Slope:** the steepest tracker is 3.5% north-south (95% are under 2.1%) and 6.7% east-west
+  (95% under 2.8%), inside the assumed 8% and 10% limits.
+- **Earthwork:** 1,109 m³ cut and 1,237 m³ fill. 72 of the 600 trackers need more than 10 m³ each,
+  all on swales and knolls (red on the map). The rest is normal site preparation.
+- The slope limits and the ±0.25 m reveal are **assumed** until a tracker vendor confirms them
+  (`basis.GRADING`). Roads, pads and drainage are not graded here.
+
+![Ground slope with the trackers that need grading](out/grading_slope_map.png)
+
+The run also writes `out/c102_surfaces.xml`, a LandXML file with two TIN surfaces for Civil 3D:
+existing ground (EG) and the graded trackers (FG), which differ only in those 72 corridors.
+
+Those surfaces are drawn as A1 sheet C-102 in Civil 3D, to the spec in
+[`docs/C-102_grading_brief.md`](docs/C-102_grading_brief.md). The site layout is an XREF of C-101,
+EG shows 0.25 m / 1.0 m contours, and a TIN volume surface between EG and FG shows cut in red and fill
+in blue. Civil 3D computes the volumes on its own, from the triangles: **816 m³ cut and 855 m³ fill,
+the same as `grading.py`** (816 / 855) for the 72 graded corridors.
+
+![Sheet C-102 conceptual grading plan](out/C-102_grading.png)
+
+*Sheet C-102, A1 at 1:1500. Saved as [`C-102_grading.dwg`](out/C-102_grading.dwg) and plotted to
+[`C-102_grading.pdf`](out/C-102_grading.pdf).*
+
+### 6. DC voltage drop
 String and feeder lengths come from the layout, not a guess. The worst-case circuit drops 0.72%
 over 71 m of 10 AWG Cu string wire and 1.56% over 187 m of 500 kcmil Al feeder: 2.28% total,
 under the 3% limit.
 
-### 6. Electrical studies (the ETAP scope)
+### 7. Electrical studies (the ETAP scope)
 A concept single-line diagram is usually run through two studies in ETAP: load flow and short
 circuit. Both are done here as hand calcs in [`electrical.py`](electrical.py) (`ac_studies`),
 and ETAP was not used.
@@ -144,7 +184,7 @@ stored as attributes, on E- and G- discipline layers, with the C-101 title block
 *Sheet E-001, A1, NTS. Drafted in AutoCAD and checked against the drafting brief. Saved as [`E-001_single_line.dwg`](out/E-001_single_line.dwg)
 and plotted to [`E-001_single_line.pdf`](out/E-001_single_line.pdf).*
 
-### 7. Energy model
+### 8. Energy model
 pvlib on a PVGIS typical year, with backtracking trackers and PVWatts-style losses.
 
 ![Loss waterfall](out/loss_waterfall.png)
@@ -155,7 +195,7 @@ Trackers win in summer, but **fixed tilt wins on sunny winter days**. At noon in
 tracker lies flat while a 30° fixed panel faces the low sun. DC/AC 1.30 clips about 1.3% of
 energy in exchange for much more output in the morning and evening.
 
-### 8. Energy cross-check in PVsyst
+### 9. Energy cross-check in PVsyst
 The same plant rebuilt in PVsyst 8.1.8 (trial licence) on Meteonorm 9.0 weather: same module,
 inverter, 25 × 1,800 strings, tracker geometry (GCR 0.35, ±60°, backtracking) and losses. Full
 reports: [`VC0_report.pdf`](pvsyst/VC0_report.pdf), [`VC1_report.pdf`](pvsyst/VC1_report.pdf).
@@ -184,14 +224,14 @@ Chart: [`pvsyst/compare.py`](pvsyst/compare.py).
 
 ![PVsyst cross-check](out/pvsyst_crosscheck.png)
 
-### 9. Quantity takeoff
-[`takeoff.csv`](out/takeoff.csv) lists 15 items for estimating and procurement: 45,000 modules,
+### 10. Quantity takeoff
+[`takeoff.csv`](out/takeoff.csv) lists 16 items for estimating and procurement: 45,000 modules,
 600 trackers, 6,000 piles (10 per tracker, **assumed**), 75 combiner boxes, 5 inverter skids,
 139.3 km of string wire, 15.3 km of DC feeder, 3.4 circuit-km of 34.5 kV cable, the main power
-transformer, 5.4 km of road, 2.8 km of fence and the BESS equipment. Each line traces to a
+transformer, 5.4 km of road, 2.8 km of fence, the BESS equipment and the tracker grading. Each line traces to a
 calculation or the layout.
 
-### 10. Concept schedule
+### 11. Concept schedule
 [`schedule.py`](schedule.py) builds a critical-path schedule of 23 activities and 2 milestones from the start of concept
 design to commercial operation (COD), written to [`schedule.csv`](out/schedule.csv). Build durations
 come from the takeoff divided by crew rates (6,000 piles at 200 a day is 6 weeks). Every duration,
@@ -207,7 +247,7 @@ lead time and crew rate is **assumed** and sits in `basis.SCHEDULE`.
 
 ![Concept schedule](out/schedule.png)
 
-### 11. QA/QC (automated; the run fails if any check fails)
+### 12. QA/QC (automated; the run fails if any check fails)
 
 - [x] Cold Voc string ≤ 1,500 V system maximum
 - [x] Hot Vmp string ≥ inverter MPPT minimum
@@ -217,6 +257,7 @@ lead time and crew rate is **assumed** and sits in `basis.SCHEDULE`.
 - [x] Trackers drawn in the layout = trackers sized
 - [x] Main power transformer ≥ PV + BESS export
 - [x] 34.5 kV bus fault current ≤ switchgear interrupting rating
+- [x] Tracker ground slope within the north-south and east-west limits (lidar)
 - [x] Specific yield within a plausible range for southern Ontario
 
 ## Trade study: DC/AC ratio
@@ -262,8 +303,10 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
   rear-side gain at +4.9%, using assumed albedo and height. Snow loss is a flat 3%, not seasonal.
 - The SMA inverter needs its −37 °C cold-climate option (standard range stops at −25 °C), and
   its 4,000 kVA rating at 35 °C is specified at ≤ 1,050 V DC; neither is modelled.
-- Rectangular site with a generic yard. A real parcel needs setbacks, wetlands, drainage,
-  topography and grading (Civil 3D surfaces).
+- Rectangular site with a generic yard. A real parcel needs setbacks, wetlands and drainage
+  design. Grading covers the trackers only, with assumed vendor slope limits.
+- The weather file and PVsyst runs are for the first placeholder point, about 9 km southwest of the
+  parcel. That is inside one PVGIS ERA5 cell (about 30 km), so the energy doesn't change.
 - AC studies are hand calcs: magnitudes only (no X/R ratio, no MV cable impedance, no bus
   voltages), on an assumed grid fault level. Next: confirm the POI fault level with the utility,
   then run load flow, short circuit and arc flash (IEEE 1584) in ETAP. MV conductor ampacity
@@ -283,6 +326,7 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 | Design temperatures | ASHRAE 2017 Fundamentals, Hamilton Intl (WMO 712630): 50-year low −30.6 °C, mean extreme low −21.7 °C. Both give 25 modules per string |
 | Weather (energy model) | PVGIS typical meteorological year (ERA5) |
 | Weather (PVsyst cross-check) | Meteonorm 9.0 synthetic hourly year, generated in PVsyst 8.1.8 |
+| Terrain | Natural Resources Canada, CanElevation HRDEM mosaic, 1 m lidar DTM (CGVD2013 heights). Contains information licensed under the Open Government Licence – Canada |
 
 ## Run it (Windows)
 
@@ -301,7 +345,10 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
    .venv\Scripts\python pvsyst\compare.py
    ```
 
-The first run downloads typical-year weather from PVGIS and caches it in `out/tmy.csv`. To use
-your own parcel, change `SITE` in `basis.py` and delete `out/tmy.csv`. Open `out/site_layout.dxf`
+The first run downloads typical-year weather from PVGIS and the lidar terrain from NRCan, and
+caches them in `out/tmy.csv` and `out/dtm.tif`. To use your own parcel, change `SITE` in `basis.py`
+and delete both files. `.venv\Scripts\python grading.py` runs the grading self-checks on synthetic
+ground. Open `out/site_layout.dxf`
 in AutoCAD or Civil 3D and click the **C-101 SITE PLAN** layout tab to see the sheet. Sheet E-001 is
-**out/E-001_single_line.dwg** (layout tab **E-001 SINGLE-LINE**); it is drawn by hand, so `main.py` does not rewrite it.
+**out/E-001_single_line.dwg** (layout tab **E-001 SINGLE-LINE**); it is drawn by hand, so `main.py` does not rewrite it. Sheet C-102 is **out/C-102_grading.dwg** (layout tab
+**C-102 GRADING PLAN**), also drawn by hand from `out/c102_surfaces.xml`.

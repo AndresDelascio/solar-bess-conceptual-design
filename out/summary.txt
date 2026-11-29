@@ -1,5 +1,5 @@
 20 MWac SOLAR + 10 MW / 40 MWh BESS - CONCEPTUAL DESIGN
-Site: Haldimand County, ON (42.95, -79.85)   Prepared by Andres Delascio
+Site: Haldimand County, ON (43.0118, -79.78)   Prepared by Andres Delascio
 
 PLANT
   20.0 MWac / 26.10 MWdc, DC/AC 1.30, 5 blocks x 4.0 MVA
@@ -10,6 +10,14 @@ STRING SIZING
 
 LAYOUT
   Fence 821 x 593 m = 48.7 ha; tracker 87.5 m long, row pitch 6.51 m (GCR 0.35)
+
+TERRAIN AND GRADING (NRCan 1 m lidar DTM; tracker limits ASSUMED, see basis.GRADING)
+  Fence SW corner at UTM 17N 599011 E, 4762551 N; ground 188.3-196.1 m (CGVD2013)
+  Tracker N-S slope max 3.5% (95th pct 2.1%), E-W max 6.7% (95th pct 2.8%)
+  Grading to +/-0.25 m pile reveal: cut 1,109 m3, fill 1,237 m3; 72 of 600 trackers need > 10 m3
+  By block (cut / fill m3): 1: 385 / 360, 2: 191 / 244, 3: 94 / 95, 4: 252 / 261, 5: 188 / 277
+  Civil 3D surfaces (out/c102_surfaces.xml): EG + FG over the 72 graded trackers, 63,681 points; their cut / fill 816 / 855 m3, TIN 816 / 855 m3 (the C-102 volume surface should match the TIN)
+  Roads, pads and drainage not graded here
 
 DC VOLTAGE DROP (worst-case circuit, STC operating point)
   String 0.72% over 71 m (10 AWG Cu PV wire)
@@ -24,29 +32,30 @@ AC STUDIES (hand calcs; grid strength and transformer impedances ASSUMED, see ba
 ENERGY (typical year, PVGIS TMY)
   Note: PVGIS uses ERA5 reanalysis in North America, which reads high vs satellite data.
         Treat as optimistic; cross-check with NSRDB or Meteonorm (PVsyst) before quoting.
-  Annual AC energy   42,782 MWh
+  Annual AC energy   42,773 MWh
   Specific yield     1,639 kWh/kWp
   Capacity factor    24.4% (AC)
   Inverter clipping  ~1.3% of potential AC energy
   Tracker vs fixed 30 deg: +15.2% energy
 
 QUANTITY TAKEOFF (out/takeoff.csv)
-                               item    qty      unit                      basis
-         PV modules, 580 W bifacial  45000        ea          1800 strings x 25
-          Source circuits (strings)   1800        ea              360 per block
-Single-axis trackers, 1P, 3 strings    600        ea  87.5 m long, 6.51 m pitch
-                      Tracker piles   6000        ea   10 per tracker (assumed)
-                  DC combiner boxes     75        ea             24 strings max
-       Inverter / MV skids, 4.0 MVA      5        ea                1 per block
-     String wire, 10 AWG Cu PV wire 139300         m       from layout, + and -
-           DC feeders, 500 kcmil Al  15330         m       from layout, + and -
-        MV collector cable, 34.5 kV   3410 circuit-m        radial, along roads
-             Main power transformer      1        ea        34.5/115 kV, 33 MVA
-             Access roads, 6 m wide   5370         m ring + spine + block roads
-                    Perimeter fence   2830         m                from layout
-                        Fenced area   48.7        ha                  120 acres
-             BESS containers, 5 MWh      9        ea           45 MWh nameplate
-BESS power conversion (PCS), 2.5 MW      4        ea                10 MW total
+                               item           qty      unit                                        basis
+         PV modules, 580 W bifacial         45000        ea                            1800 strings x 25
+          Source circuits (strings)          1800        ea                                360 per block
+Single-axis trackers, 1P, 3 strings           600        ea                    87.5 m long, 6.51 m pitch
+                      Tracker piles          6000        ea                     10 per tracker (assumed)
+                  DC combiner boxes            75        ea                               24 strings max
+       Inverter / MV skids, 4.0 MVA             5        ea                                  1 per block
+     String wire, 10 AWG Cu PV wire        139300         m                         from layout, + and -
+           DC feeders, 500 kcmil Al         15330         m                         from layout, + and -
+        MV collector cable, 34.5 kV          3410 circuit-m                          radial, along roads
+             Main power transformer             1        ea                          34.5/115 kV, 33 MVA
+             Access roads, 6 m wide          5370         m                   ring + spine + block roads
+        Tracker grading, cut / fill 1,109 / 1,237        m3 72 trackers > 10 m3, from lidar (grading.py)
+                    Perimeter fence          2830         m                                  from layout
+                        Fenced area          48.7        ha                                    120 acres
+             BESS containers, 5 MWh             9        ea                             45 MWh nameplate
+BESS power conversion (PCS), 2.5 MW             4        ea                                  10 MW total
 
 SCHEDULE (out/schedule.csv; durations and crew rates ASSUMED, build durations from the takeoff)
   Notice to proceed week 56, COD week 130
@@ -61,4 +70,5 @@ QA/QC CHECKS
   [PASS] Trackers drawn in layout (600) = trackers sized (600)
   [PASS] MPT 33 MVA >= PV + BESS export 30.5 MVA
   [PASS] 34.5 kV bus fault 6.3 kA <= 25 kA breaker rating
+  [PASS] Tracker ground slope N-S max 3.5% <= 8%, E-W max 6.7% <= 10% (lidar)
   [PASS] Specific yield 1639 kWh/kWp within 1100-1700 (S. Ontario sanity range)

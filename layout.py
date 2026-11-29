@@ -191,7 +191,7 @@ def _sheet(doc, lay, p, bess):
     box(x, 52, sw, 24)
     text(x + 1.5, 73, "PROJECT", 1.8)
     text(x + 1.5, 64, f"{p['ac_kw'] / 1000:.0f} MWac SOLAR + {b.BESS['mw']} MW / {bess['usable_mwh']:.0f} MWh BESS", 4)
-    text(x + 1.5, 56, f"{b.SITE['name'].upper()} (PLACEHOLDER PARCEL)", 3)
+    text(x + 1.5, 56, f"{b.SITE['name'].upper()} (CONCEPT PARCEL)", 3)
     box(x, 76, sw, 10)
     text(x + sw / 2, 81, "CONCEPTUAL - NOT FOR CONSTRUCTION", 3.5, TextEntityAlignment.MIDDLE_CENTER)
     box(x, 86, sw, 14)                                        # revision table
@@ -203,7 +203,7 @@ def _sheet(doc, lay, p, bess):
     m, t = b.MODULE, b.TRACKER
     notes = [
         "1. COORDINATES IN METRES FROM THE SW FENCE CORNER (X EAST, Y NORTH).",
-        "    SITE IS A PLACEHOLDER PARCEL: NO SURVEY, SETBACKS OR TOPOGRAPHY.",
+        "    GRID: UTM 17N (NAD83). PARCEL NOT SURVEYED; GROUND FROM NRCan LIDAR, SEE C-102.",
         f"2. PV: {p['dc_kw'] / 1000:.2f} MWdc / {p['ac_kw'] / 1000:.1f} MWac, {p['modules']:,} x {m['p_w']} W "
         "BIFACIAL MODULES",
         "    (CANADIAN SOLAR CS6W-580TB-AG).",
@@ -227,7 +227,7 @@ def _sheet(doc, lay, p, bess):
         box(x + 3, 391 - i * 8, 10, 5, layer)
         text(x + 17, 392 - i * 8, label.upper(), 2.5)
 
-    # North arrow (site grid is true north) and graphic scale bar
+    # North arrow (grid north, UTM 17N; true north is ~0.8 deg west of it here) and graphic scale bar
     nx, ny = x + 30, 470
     ps.add_lwpolyline([(nx, ny + 25), (nx - 7, ny), (nx, ny + 6), (nx + 7, ny)], close=True, dxfattribs=on)
     ps.add_hatch(color=7, dxfattribs=on).paths.add_polyline_path([(nx, ny + 25), (nx, ny + 6), (nx + 7, ny)])

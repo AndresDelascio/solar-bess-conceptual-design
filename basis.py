@@ -1,11 +1,13 @@
 """Design basis: every input for the project lives here. Change a value, rerun main.py.
 
 Conceptual level only. Module and inverter values come from the manufacturers' published
-datasheets (sources below); the site is still a placeholder parcel.
+datasheets (sources below); the parcel is a concept site with lidar ground, not surveyed.
 """
 
 # --- Site -------------------------------------------------------------------
-SITE = dict(name="Haldimand County, ON", lat=42.95, lon=-79.85, alt=190)  # placeholder parcel
+# Parcel centre picked from NRCan lidar (flattest open farmland window near Cayuga) and air photos:
+# cropland between two concession roads. Not a real optioned parcel: no survey, title or setbacks.
+SITE = dict(name="Haldimand County, ON", lat=43.0118, lon=-79.78, alt=192)  # alt: lidar mean inside the fence, m
 # Climate: ASHRAE 2017 Fundamentals, HAMILTON INTL (WMO 712630, ~25 km from site), 1999-2014.
 #   Extreme annual min DB: mean -21.7 C, 50-year return -30.6 C. Extreme annual max DB: mean 32.9 C.
 T_MIN_C = -30.6      # design low for max Voc: 50-year return min (conservative vs the -21.7 C mean)
@@ -31,6 +33,17 @@ DC_AC_TARGET = 1.30
 # --- Racking: 1P single-axis tracker, north-south axis, backtracking ------------
 TRACKER = dict(strings=3, max_angle=60, gcr=0.35, piles=10, module_gap_m=0.02, motor_gap_m=1.0)
 FIXED_TILT = 30      # trade-study alternative (deg, south-facing)
+
+# --- Terrain and grading (grading.py). Limits ASSUMED until the tracker vendor confirms them ----
+GRADING = dict(
+    buffer_m=100,           # lidar clip around the fence, m
+    ns_slope_max_pct=8.0,   # tracker axis (N-S) slope limit; vendors quote roughly 8-15%
+    ew_slope_max_pct=10.0,  # cross slope between rows; steeper ground breaks backtracking
+    reveal_tol_m=0.25,      # pile reveal adjustment that absorbs ground undulation, +/- m
+    corridor_m=3.0,         # graded strip width along a tracker that needs it, m
+    minor_m3=10,            # per tracker; less than this is absorbed by disking / site prep, m3
+    points_m=5,             # grid spacing of the Civil 3D surfaces outside graded corridors, m
+)
 
 # --- Layout: each block = two tiers of trackers with an E-W road between them ----
 ROAD_W = 6.0       # m, internal access road width

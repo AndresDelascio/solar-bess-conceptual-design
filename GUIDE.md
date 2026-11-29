@@ -1,6 +1,6 @@
 # Learning Guide: Solar + BESS Conceptual Design
 
-This guide teaches the whole project in 13 lessons. Each lesson has a short concept section,
+This guide teaches the whole project in 14 lessons. Each lesson has a short concept section,
 where to look in the code, a chart to study, an exercise, and a check question with the
 answer hidden. Do them in order. Plan about 1–2 hours each; lessons 5 and 10 take longer
 because they use AutoCAD and PVsyst.
@@ -352,7 +352,7 @@ from. Every line must trace back to a calc or a drawing.
 
 **Goal:** check your own work before anyone else does.
 
-**Automated (in `main.py`)**: 9 checks, and the run fails loudly if any fail. Note the
+**Automated (in `main.py`)**: 10 checks (the lidar slope check is new), and the run fails loudly if any fail. Note the
 *cross-check* type: the tracker count in the drawing must equal the tracker count in the calc.
 Two independent paths agreeing is strong evidence both are right.
 
@@ -547,4 +547,49 @@ set (10 + lead + 6). They tie at **lead = 61 weeks**. Any longer and the transfo
 Its lead time is longer than everything else, and its specification (MVA, voltages, impedance) is fixed at
 30%. Waiting for IFC would add 22 weeks to COD. The risk is that a late change, such as a bigger BESS
 (Lesson 11, Exercise 2), changes the rating after the order is placed.
+</details>
+
+---
+
+## Lesson 14: The grading plan C-102 (Civil 3D surfaces and volumes)
+
+**Goal:** read a cut/fill sheet, and explain how its volumes are checked.
+
+**Concept.**
+- A **surface** is a TIN: ground points joined into triangles. **EG** (existing ground) comes from the
+  NRCan 1 m lidar. **FG** (finished ground) is EG with the 72 graded tracker corridors cut down or filled up
+  to each tracker's straight line.
+- A **TIN volume surface** is FG minus EG at every point. Below zero is **cut** (red) and above zero is
+  **fill** (blue). A band of ±0.05 m is hidden so that small differences don't show up as noise.
+- Its volume is the space between the two surfaces, worked out from the triangles. `grading.py` instead adds up
+  the excess along each tracker. Same ground, two separate calculations, and they agree:
+  **816 m³ cut and 855 m³ fill** in both.
+- **Bank volume** is soil as it lies in the ground. Dug soil swells (roughly 10-30%), and fill compacts. Those
+  factors are not applied at concept stage (note 4 on the sheet).
+- The site layout is an **XREF** (external reference) of the C-101 drawing. If C-101 changes, C-102 picks the
+  change up, and nothing is drawn twice.
+
+**In the code:** `export_landxml()` in [grading.py](grading.py) writes the two surfaces to
+`out/c102_surfaces.xml`. The sheet itself was drawn in Civil 3D to [docs/C-102_grading_brief.md](docs/C-102_grading_brief.md).
+
+**Look at:** [out/C-102_grading.pdf](out/C-102_grading.pdf). Open [out/C-102_grading.dwg](out/C-102_grading.dwg)
+in Civil 3D, click the **C-102 GRADING PLAN** tab, then Prospector > Surfaces > VOL EG-FG > Properties > Statistics.
+
+**Exercise.** Cut and fill are within 5% of each other. Why? And if the earthworks contractor applies a 20% swell
+to the cut and a 10% shrink to the fill, is the site still close to balanced?
+
+<details><summary>Answer</summary>
+
+Each corridor is graded to its own best-fit line, and a least-squares line has roughly as much ground above it as below,
+so cut on the high side feeds fill on the low side.
+
+Hauled cut: 816 × 1.20 = 979 m³ loose. Fill needed: 855 / 0.90 = 950 m³ of loose soil to end up with 855 m³
+compacted. So about 29 m³ is spare. It still balances, and nothing has to be imported.
+</details>
+
+<details><summary>Check yourself: why show only the 72 graded corridors and not all 600 trackers?</summary>
+
+The other 528 trackers each need less than 10 m³ to fix, and pile embedment and disking take that up. Drawing
+them would cover the sheet with grading that no one would build. The threshold is `GRADING["minor_m3"]` in
+[basis.py](basis.py).
 </details>
