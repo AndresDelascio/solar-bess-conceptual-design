@@ -5,6 +5,9 @@ a solar designer would: design basis, electrical calculations, site layout, an A
 drawing sheet, electrical studies, an energy model cross-checked in PVsyst, a quantity takeoff and
 automated QA/QC.
 
+**Design software:** **AutoCAD** (single-line diagram sheet E-001), **Civil 3D** (site plan sheet C-101)
+and **PVsyst** (energy model cross-check), with Python (pvlib, ezdxf) for the calculations.
+
 ![Sheet C-101 conceptual site plan](out/site_layout_sheet.png)
 
 *Sheet C-101, A1 at 1:1500. The geometry, title block, legend and notes are drawn by
@@ -22,8 +25,9 @@ automated QA/QC.
 - **The design:** one Python run sizes the strings and plant, draws the layout, checks DC voltage
   drop, runs load flow and short-circuit hand calcs, models a typical year of energy, writes the
   takeoff and a concept schedule, and fails if any of 9 QA/QC checks fails.
-- **The drawing:** the layout comes out as an AutoCAD DXF with a plottable A1 sheet, finished in
-  Civil 3D (dimensions, DWG, PDF plot).
+- **The drawings:** two A1 sheets. C-101 site plan: the layout comes out as a DXF and is finished in
+  Civil 3D (dimensions, DWG, PDF plot). E-001 single-line diagram: drafted in AutoCAD with attributed
+  blocks, load flow and fault current tags.
 - **The check:** the same plant rebuilt in PVsyst gives 5.9% less energy (monofacial) and 1.3% less
   (bifacial). The gap is explained by the weather data, not the model.
 - **The result:** 42,782 MWh/yr, 1,639 kWh/kWp, 24.4% capacity factor, worst-case DC voltage drop 2.28%.
@@ -49,7 +53,8 @@ automated QA/QC.
 | Software | Licence | Used for |
 |---|---|---|
 | Python 3 with pvlib, ezdxf, matplotlib | Open source | All calculations, the energy model, the DXF drawing and every chart |
-| AutoCAD Civil 3D | Trial | Opened the generated DXF, added dimensions, saved the DWG, set up the page and plotted the A1 PDF. Also used for sheet E-001 |
+| AutoCAD 2027 | Trial | Sheet E-001 single-line diagram: device blocks with attributes, discipline layers, 1:1 viewport, A1 PDF plot |
+| Civil 3D | Trial | Sheet C-101 site plan: opened the generated DXF, added dimensions, saved the DWG, set up the page and plotted the A1 PDF |
 | PVsyst 8.1.8 | Trial | Energy cross-check with Meteonorm 9.0 weather, monofacial and bifacial runs |
 | PVGIS (EU JRC) | Free web service | Typical-year weather for the Python energy model |
 | ETAP | **Not used** | Its two concept-stage studies (load flow, short circuit) are done by hand in [`electrical.py`](electrical.py); [what ETAP would add](#electrical-studies-the-etap-scope) is listed |
