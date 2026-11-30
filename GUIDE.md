@@ -9,7 +9,7 @@ because they use AutoCAD and PVsyst.
 
 ## Part 0: Install the tools
 
-You need **Python 3.13** (3.11 or newer works), **Git** and the **GitHub CLI** (`gh`). Then install the rest in this order:
+You need **Python 3.13** (3.12 or newer works), **Git** and the **GitHub CLI** (`gh`). Then install the rest in this order:
 
 | # | Tool | Cost | Get it from | Needed for |
 |---|---|---|---|---|

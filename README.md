@@ -345,7 +345,7 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 
 ## Run it (Windows)
 
-1. Install Python 3.11 or newer, then open PowerShell in this folder.
+1. Install Python 3.12 or newer (the pinned numpy needs it), then open PowerShell in this folder.
 2. Create a virtual environment and install the packages:
    ```powershell
    python -m venv .venv
@@ -362,6 +362,12 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 5. Optional: rerun the DC/AC and GCR trade studies:
    ```powershell
    .venv\Scripts\python trade_study.py
+   ```
+6. Optional: run the tests (annual energy vs the 42,773 MWh headline, plant counts, all 10 QA
+   checks). GitHub Actions runs `main.py` and these tests on every push
+   ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+   ```powershell
+   .venv\Scripts\python -m unittest test_design -v
    ```
 
 The weather file `out/tmy.csv` is committed, so the energy numbers reproduce offline. It is the
