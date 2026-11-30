@@ -40,7 +40,7 @@ These use the usual `E-` (electrical) and `G-` (general) discipline prefixes.
 | `E-EQPM` | 7 white | Equipment blocks: transformers, inverters, breakers, combiners, BESS, meter |
 | `E-WIRE` | 7 white | Single-line connections |
 | `E-BUS` | 7 white, 0.70 mm lineweight | 34.5 kV collector bus |
-| `E-ANNO` | 3 green | Device tags and ratings (block attributes) |
+| `E-ANNO` | 7 white (prints black) | Device tags and ratings (block attributes) |
 | `E-ANNO-FLOW` | 5 blue | Load-flow results (MVA, A) |
 | `E-ANNO-FAULT` | 1 red | Short-circuit results (kA) |
 | `G-ANNO` | 7 white | Notes, legend, the dashed "typical PV block" boundary |

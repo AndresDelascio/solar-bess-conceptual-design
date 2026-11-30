@@ -161,11 +161,11 @@ Strings needed      = 5,200 / 14.5 kW = 358.6 → round up to whole trackers (3 
 
 | DC/AC | MWh/yr | kWh/kWp | Clipping |
 |---|---|---|---|
-| 1.1 | 36,787 | 1,658 | 0.1% |
-| 1.2 | 39,909 | 1,653 | 0.4% |
-| 1.3 | 42,782 | 1,639 | 1.3% |
-| 1.4 | 45,285 | 1,614 | 2.8% |
-| 1.5 | 47,458 | 1,581 | 4.8% |
+| 1.1 | 36,778 | 1,658 | 0.1% |
+| 1.2 | 39,900 | 1,653 | 0.4% |
+| 1.3 | 42,773 | 1,639 | 1.3% |
+| 1.4 | 45,277 | 1,614 | 2.8% |
+| 1.5 | 47,449 | 1,581 | 4.8% |
 
 Total energy keeps rising, but each extra panel produces less (kWh/kWp falls). The best ratio
 is an *economic* decision: the cost of extra panels vs the value of the extra MWh. 1.25–1.35 is typical.
@@ -244,9 +244,9 @@ Arizona the same loss would be closer to −6 to −8%.
 
 | GCR | MWh/yr | Fenced ha |
 |---|---|---|
-| 0.30 | 43,381 (+1.4%) | 56.4 |
-| 0.35 | 42,782 | 48.7 |
-| 0.45 | 41,453 (−3.1%) | 38.4 |
+| 0.30 | 43,372 (+1.4%) | 56.4 |
+| 0.35 | 42,773 | 48.7 |
+| 0.45 | 41,443 (−3.1%) | 38.4 |
 
 Tighter rows lose energy to backtracking but save about 10 ha. Land cost and lease terms usually decide.
 </details>

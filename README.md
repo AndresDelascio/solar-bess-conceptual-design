@@ -1,15 +1,48 @@
 # Conceptual Design: 20 MWac Solar + 10 MW / 40 MWh BESS, Southern Ontario
 
 A complete concept-stage design package for a greenfield, utility-scale solar farm with battery
-storage near Cayuga, Ontario: calculations, electrical studies, three drawing sheets, an energy
-model checked in PVsyst, a quantity takeoff, a schedule and a design review.
+storage near Cayuga, Ontario: three drawing sheets, electrical studies, an energy model checked in
+PVsyst, a quantity takeoff, a schedule and a design review. To rebuild it, see [Run it](#run-it-windows).
 
-**Drawn and modelled in AutoCAD, Civil 3D and PVsyst.** Calculations in Python (pvlib, ezdxf).
-To run it yourself, see [Run it](#run-it-windows).
+## Software and what each one produced
 
-![Sheet C-101 conceptual site plan](out/site_layout_sheet.png)
+Click any sheet for the full-resolution image; the PDF links open a zoomable A1 plot.
 
-| The plant | |
+| Software | What I did in it | Output |
+|---|---|---|
+| **AutoCAD 2027** | Drafted the single-line diagram: every device a block with its ratings as attributes, E- and G- discipline layers, title block, A1 plot | [<img src="out/E-001_single_line.png" width="300">](out/E-001_single_line.png)<br>**E-001** single-line · [PDF](out/E-001_single_line.pdf) · [DWG](out/E-001_single_line.dwg) |
+| **Civil 3D 2027** | C-101: opened the generated layout, dimensioned and plotted it. C-102: built existing and graded TIN surfaces from lidar, a volume surface, cut/fill bands and a volume table | [<img src="out/site_layout_sheet.png" width="300">](out/site_layout_sheet.png)<br>**C-101** site plan · [PDF](out/site_layout_sheet.pdf) · [DWG](out/site_layout.dwg)<br>[<img src="out/C-102_grading.png" width="300">](out/C-102_grading.png)<br>**C-102** grading plan · [PDF](out/C-102_grading.pdf) · [DWG](out/C-102_grading.dwg) |
+| **PVsyst 8.1** | Rebuilt the plant (same module, inverter, strings, trackers, losses) on Meteonorm weather, monofacial and bifacial runs, to check the energy estimate | [<img src="out/pvsyst_crosscheck.png" width="300">](out/pvsyst_crosscheck.png)<br>Reports: [VC0](pvsyst/VC0_report.pdf) · [VC1](pvsyst/VC1_report.pdf) · [comparison](#9-energy-cross-check-in-pvsyst) |
+| **Python** (pvlib, ezdxf) | String and plant sizing, layout DXF, energy model, load flow and short circuit, lidar grading, takeoff, schedule and 10 QA checks: one command rebuilds it all | [<img src="out/project_sheet.png" width="300">](out/project_sheet.png)<br>[Project sheet](out/project_sheet.pdf) · [takeoff](out/takeoff.csv) · [schedule](out/schedule.png) |
+
+ETAP was not used: its two concept studies are hand calcs here, with
+[what ETAP would add](#7-electrical-studies-the-etap-scope). The takeoff and schedule CSVs open in Excel.
+
+### How the tools connect, and how each handoff is checked
+
+```mermaid
+flowchart LR
+  B["basis.py<br>datasheets + assumptions"] --> PY["Python<br>sizing, layout, energy,<br>AC studies, grading"]
+  D["NRCan 1 m lidar"] --> PY
+  PY -- "DXF layout" --> C1["Civil 3D<br>C-101 site plan"]
+  PY -- "LandXML surfaces" --> C2["Civil 3D<br>C-102 grading plan"]
+  PY -- "ratings, drafting brief" --> A["AutoCAD<br>E-001 single-line"]
+  PY -- "same plant, other weather" --> PV["PVsyst<br>energy check"]
+  C2 -- "816 / 855 m³" --> Q["QA: 10 checks,<br>design review"]
+  PV -- "−1.3% to −5.9%" --> Q
+  PY --> Q
+```
+
+| Handoff | Check |
+|---|---|
+| Python → Civil 3D, C-101 | 600 trackers drawn = 600 sized (QA check 6) |
+| Python → Civil 3D, C-102 | Civil 3D's TIN volumes (816 m³ cut / 855 m³ fill) match `grading.py` exactly |
+| Python → AutoCAD, E-001 | Every rating on the sheet matches the [drafting brief](docs/E-001_drafting_brief.md), which takes them from `basis.py` |
+| Python ↔ PVsyst | Within 1.3–5.9%; the gap is traced to the weather file's diffuse share |
+
+## The plant
+
+| | |
 |---|---|
 | Size | 20.0 MWac / 26.10 MWdc, 45,000 bifacial modules on 600 single-axis trackers, 5 × 4.0 MVA inverter blocks |
 | Battery | 10 MW / 40 MWh, AC-coupled at 34.5 kV |
@@ -36,17 +69,6 @@ To run it yourself, see [Run it](#run-it-windows).
 | Create and maintain schedules, monitor performance | Critical-path [schedule](out/schedule.png) rebuilt from the takeoff on every run; monthly [energy baseline](out/monthly_energy.png) to measure the plant against |
 | Build relationships with all stakeholders | [RFI register](docs/design_review.md#3-stakeholder-rfi-register): 12 questions to the developer, utility, vendors, geotech and civil subtrade |
 
-| Skill | Where it is shown |
-|---|---|
-| AutoCAD | Sheet [E-001](out/E-001_single_line.dwg) single-line diagram: attributed blocks, discipline layers, A1 plot |
-| Civil 3D | Sheet [C-101](out/site_layout.dwg) site plan and sheet [C-102](out/C-102_grading.pdf) grading plan on lidar surfaces, with a TIN volume check |
-| PVsyst | Two runs (monofacial and bifacial) on Meteonorm weather, [reports](pvsyst/) and the [comparison](#9-energy-cross-check-in-pvsyst) |
-| ETAP | Not used. Its two concept studies are hand calcs here, with [what ETAP would add](#7-electrical-studies-the-etap-scope) |
-| Construction principles and specifications | Grading by tracker from lidar, pile and crew-rate build durations, [drafting briefs](docs/) for each sheet |
-| Communication | This README, the drafting briefs and the RFI register, written for the person who picks it up next |
-| MS Office | [`takeoff.csv`](out/takeoff.csv) and [`schedule.csv`](out/schedule.csv) open directly in Excel |
-| GitHub and Python | This repo: one command rebuilds the whole package and fails if a check fails |
-
 ## Results
 
 | | |
@@ -54,7 +76,7 @@ To run it yourself, see [Run it](#run-it-windows).
 | Plant | 20.0 MWac / 26.10 MWdc (DC/AC 1.30), 5 blocks × 4.0 MVA central inverters |
 | Strings | 25 × 580 W modules, 1,800 strings, 45,000 modules |
 | Racking | 600 single-axis trackers (1P, 75 modules), GCR 0.35, 6.51 m row pitch |
-| Annual energy | 42,782 MWh, 1,639 kWh/kWp, 24.4% AC capacity factor (PVsyst: 40,248 to 42,223 MWh) |
+| Annual energy | 42,773 MWh, 1,639 kWh/kWp, 24.4% AC capacity factor (PVsyst: 40,248 to 42,223 MWh) |
 | Tracker vs fixed 30° | +15.2% annual energy |
 | DC voltage drop | 2.28% worst-case circuit (0.72% string + 1.56% feeder) |
 | Load flow | 30.5 MVA export, main power transformer 93% loaded |
@@ -63,20 +85,6 @@ To run it yourself, see [Run it](#run-it-windows).
 | Terrain | Ground 188.3 to 196.1 m (lidar). Steepest tracker 3.5% N-S, 6.7% E-W. Grading 1,109 m³ cut / 1,237 m³ fill, 72 of 600 trackers |
 | BESS | 9 × 5 MWh containers, 4 × 2.5 MW PCS, 4 × 2.75 MVA transformers, AC-coupled at 34.5 kV |
 | Schedule | Notice to proceed week 56, COD week 130; the main power transformer is the critical path |
-
-![Project sheet](out/project_sheet.png)
-
-## Software used
-
-| Software | Licence | Used for |
-|---|---|---|
-| AutoCAD 2027 | Trial | Sheet E-001 single-line diagram: device blocks with attributes, discipline layers, A1 PDF plot |
-| Civil 3D 2027 | Trial | Sheet C-101 site plan (dimensions, DWG, A1 plot) and sheet C-102 grading plan (LandXML surfaces, TIN volume surface, cut/fill banding, volume table) |
-| PVsyst 8.1.8 | Trial | Energy cross-check with Meteonorm 9.0 weather, monofacial and bifacial runs |
-| Python 3 with pvlib, ezdxf, matplotlib | Open source | Calculations, the energy model, the DXF layout and every chart |
-| PVGIS (EU JRC), NRCan HRDEM | Free | Typical-year weather and 1 m lidar terrain |
-| ETAP | **Not used** | Load flow and short circuit done by hand in [`electrical.py`](electrical.py) |
-| Git and GitHub | Free | Version control |
 
 ## How the design was built, step by step
 
@@ -107,8 +115,15 @@ notes, north arrow and scale bar.
 In Civil 3D (trial) the DXF was opened on that layout, dimensioned on the DIMENSIONS layer (fence
 821 × 593.3 m, row pitch 6.5 m, setback 15 m), saved as [`site_layout.dwg`](out/site_layout.dwg),
 and plotted with a saved page setup (DWG to PDF, ISO A1, 1:1) to
-[`site_layout_sheet.pdf`](out/site_layout_sheet.pdf), shown at the top. Rerunning `main.py`
+[`site_layout_sheet.pdf`](out/site_layout_sheet.pdf). Rerunning `main.py`
 rewrites the DXF; the dimensions live only in the DWG.
+
+![Sheet C-101 conceptual site plan](out/site_layout_sheet.png)
+
+*Sheet C-101, A1 at 1:1500. [Full-resolution PNG](out/site_layout_sheet.png) · [Zoomable PDF](out/site_layout_sheet.pdf) · [DWG](out/site_layout.dwg).
+Close-up of the southwest corner: fence, 15 m setback and 6.5 m row pitch dimensions.*
+
+![C-101 close-up](out/C-101_detail.png)
 
 ### 5. Terrain check on real ground
 [`grading.py`](grading.py) downloads the NRCan 1 m lidar terrain model (HRDEM, bare earth) for the
@@ -140,8 +155,10 @@ the same as `grading.py`** (816 / 855) for the 72 graded corridors.
 
 ![Sheet C-102 conceptual grading plan](out/C-102_grading.png)
 
-*Sheet C-102, A1 at 1:1500. Saved as [`C-102_grading.dwg`](out/C-102_grading.dwg) and plotted to
-[`C-102_grading.pdf`](out/C-102_grading.pdf).*
+*Sheet C-102, A1 at 1:1500. [Full-resolution PNG](out/C-102_grading.png) · [Zoomable PDF](out/C-102_grading.pdf) · [DWG](out/C-102_grading.dwg).
+Close-up: cut (red) and fill (blue) along graded trackers, and the volume table.*
+
+![C-102 close-up](out/C-102_detail.png)
 
 ### 6. DC voltage drop
 String and feeder lengths come from the layout, not a guess. The worst-case circuit drops 0.72%
@@ -172,8 +189,11 @@ stored as attributes, on E- and G- discipline layers, with the C-101 title block
 
 ![Sheet E-001 single-line diagram](out/E-001_single_line.png)
 
-*Sheet E-001, A1, NTS. Drafted in AutoCAD and checked against the drafting brief. Saved as [`E-001_single_line.dwg`](out/E-001_single_line.dwg)
-and plotted to [`E-001_single_line.pdf`](out/E-001_single_line.pdf).*
+*Sheet E-001, A1, NTS. Drafted in AutoCAD and checked against the drafting brief.
+[Full-resolution PNG](out/E-001_single_line.png) · [Zoomable PDF](out/E-001_single_line.pdf) · [DWG](out/E-001_single_line.dwg).
+Close-up: collector bus, main power transformer and POI with load flow (blue) and fault current (red).*
+
+![E-001 close-up](out/E-001_detail.png)
 
 ### 8. Energy model
 pvlib on a PVGIS typical year, with backtracking trackers and PVWatts-style losses.
@@ -194,7 +214,7 @@ Chart: [`pvsyst/compare.py`](pvsyst/compare.py).
 
 | | MWh/yr | kWh/kWp | vs Python |
 |---|---|---|---|
-| Python (pvlib, PVGIS ERA5, monofacial) | 42,782 | 1,639 | |
+| Python (pvlib, PVGIS ERA5, monofacial) | 42,773 | 1,639 | |
 | PVsyst VC0 (Meteonorm, monofacial, like-for-like) | 40,248 | 1,542 | −5.9% |
 | PVsyst VC1 (Meteonorm, bifacial 80%) | 42,223 | 1,618 | −1.3% |
 
@@ -255,11 +275,11 @@ lead time and crew rate is **assumed** and sits in `basis.SCHEDULE`.
 
 | DC/AC | MWh/yr | kWh/kWp | Clipping | Fenced ha |
 |---|---|---|---|---|
-| 1.10 | 36,787 | 1,658 | 0.1% | 41.8 |
-| 1.20 | 39,909 | 1,653 | 0.4% | 45.6 |
-| **1.30** | **42,782** | **1,639** | **1.3%** | **48.7** |
-| 1.40 | 45,285 | 1,614 | 2.8% | 52.6 |
-| 1.50 | 47,458 | 1,581 | 4.8% | 55.7 |
+| 1.10 | 36,778 | 1,658 | 0.1% | 41.8 |
+| 1.20 | 39,900 | 1,653 | 0.4% | 45.6 |
+| **1.30** | **42,773** | **1,639** | **1.3%** | **48.7** |
+| 1.40 | 45,277 | 1,614 | 2.8% | 52.6 |
+| 1.50 | 47,449 | 1,581 | 4.8% | 55.7 |
 
 More DC adds energy but clips more of it and needs more land. 1.30 sits in the usual 1.20–1.40
 range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
