@@ -150,8 +150,9 @@ existing ground (EG) and the graded trackers (FG), which differ only in those 72
 Those surfaces are drawn as A1 sheet C-102 in Civil 3D, to the spec in
 [`docs/C-102_grading_brief.md`](docs/C-102_grading_brief.md). The site layout is an XREF of C-101,
 EG shows 0.25 m / 1.0 m contours, and a TIN volume surface between EG and FG shows cut in red and fill
-in blue. Civil 3D computes the volumes on its own, from the triangles: **816 m³ cut and 855 m³ fill,
-the same as `grading.py`** (816 / 855) for the 72 graded corridors.
+in blue. Civil 3D computes the volumes from the triangles: **816 m³ cut and 855 m³ fill, the same
+as `grading.py`** (816 / 855) for the 72 graded corridors. Both surfaces come from `grading.py`, so
+this checks the volume sums and the LandXML export, not the grading design itself.
 
 ![Sheet C-102 conceptual grading plan](out/C-102_grading.png)
 

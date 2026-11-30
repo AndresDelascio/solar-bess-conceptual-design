@@ -563,7 +563,8 @@ Its lead time is longer than everything else, and its specification (MVA, voltag
   **fill** (blue). A band of ±0.05 m is hidden so that small differences don't show up as noise.
 - Its volume is the space between the two surfaces, worked out from the triangles. `grading.py` instead adds up
   the excess along each tracker. Same ground, two separate calculations, and they agree:
-  **816 m³ cut and 855 m³ fill** in both.
+  **816 m³ cut and 855 m³ fill** in both. FG comes from `grading.py`, so this checks the volume sums
+  and the export to Civil 3D, not the grading design itself.
 - **Bank volume** is soil as it lies in the ground. Dug soil swells (roughly 10-30%), and fill compacts. Those
   factors are not applied at concept stage (note 4 on the sheet).
 - The site layout is an **XREF** (external reference) of the C-101 drawing. If C-101 changes, C-102 picks the
