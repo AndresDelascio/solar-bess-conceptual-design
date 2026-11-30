@@ -9,7 +9,7 @@ because they use AutoCAD and PVsyst.
 
 ## Part 0: Install the tools
 
-You already have **Python 3.13**, **Git** and the **GitHub CLI** (`gh`); I checked. Install the rest yourself, in this order:
+You need **Python 3.13** (3.11 or newer works), **Git** and the **GitHub CLI** (`gh`). Then install the rest in this order:
 
 | # | Tool | Cost | Get it from | Needed for |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ You already have **Python 3.13**, **Git** and the **GitHub CLI** (`gh`); I check
 | 4 | **Google Earth Pro** (desktop) | Free | https://www.google.com/earth/about/versions/ | Picking and measuring a real parcel |
 | 5 | **AutoCAD** 30-day trial | Free trial | https://www.autodesk.com/products/autocad/free-trial | Lesson 5 (layout) |
 | 6 | **PVsyst** 30-day trial | Free trial | https://www.pvsyst.com (Download) | Lesson 10 (energy cross-check) |
-| 7 | *Optional:* Civil 3D 30-day trial | Free trial | https://www.autodesk.com/products/civil-3d/free-trial | Grading and topography (beyond this project) |
+| 7 | *Optional:* Civil 3D 30-day trial | Free trial | https://www.autodesk.com/products/civil-3d/free-trial | Lesson 14 (grading plan C-102) |
 | 8 | *Optional:* DWG TrueView | Free | https://www.autodesk.com/products/dwg/viewers | Viewing the DXF after the AutoCAD trial ends |
 
 > **Trial timing:** AutoCAD and PVsyst start a 30-day clock when you first launch them.
@@ -41,7 +41,7 @@ python -m venv .venv
 ```
 
 3. VS Code may ask "Select interpreter". Pick the one that shows `.venv`.
-4. Success: the terminal prints the summary and ends with 9 `[PASS]` lines, and `out/` fills with drawings.
+4. Success: the terminal prints the summary and ends with 10 `[PASS]` lines, and `out/` fills with drawings.
 
 **How the code is organized:** one file per topic, run in the order a designer works.
 
@@ -377,7 +377,8 @@ Two independent paths agreeing is strong evidence both are right.
 
 Menu names vary slightly by PVsyst version, so follow them in spirit:
 
-1. **Project design → Grid-connected** → new project. Set the site by coordinates (42.95, −79.85).
+1. **Project design → Grid-connected** → new project. Set the site by coordinates (43.0118, −79.78), the `SITE` point in `basis.py`.
+   (My PVsyst runs used the first placeholder point, 42.95, −79.85, about 9 km away.)
    Use PVsyst's built-in Meteonorm weather (a different source from our ERA5, which is the point).
 2. **Project settings:** set the lower design temperature for the absolute voltage limit to −30.6 °C, to match `T_MIN_C`.
 3. **Orientation:** tracking, horizontal axis, north-south, with backtracking. Pitch 6.51 m, collector width 2.28 m, rotation limits ±60°.
@@ -385,7 +386,7 @@ Menu names vary slightly by PVsyst version, so follow them in spirit:
    25 modules in series, 1,800 strings, 5 inverters. PVsyst will warn you if string voltages break limits. Compare with Lesson 2.
 5. **Detailed losses:** soiling 2%, availability 1%; match the others in `LOSSES` as closely as PVsyst allows.
 6. **Simulate** and open the report. Compare specific yield and the loss diagram with [out/loss_waterfall.png](out/loss_waterfall.png).
-7. Write the result in the README: "PVsyst (Meteonorm): X kWh/kWp vs pvlib (ERA5): 1,639 kWh/kWp (−Y%), mainly due to …"
+7. Compare with my result in the README: PVsyst VC0 (Meteonorm, monofacial) 1,542 kWh/kWp vs pvlib (ERA5) 1,639 kWh/kWp (−5.9%), mainly from the direct/diffuse split.
 
 Expect PVsyst to come out lower. Explaining *why* is worth more than matching exactly.
 
