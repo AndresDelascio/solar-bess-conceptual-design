@@ -183,6 +183,9 @@ is an *economic* decision: the cost of extra panels vs the value of the extra MW
 - **TMY** (typical meteorological year) = 12 representative months stitched into one year, used for long-term averages.
 - **Backtracking:** at low sun angles, trackers rotate *back* toward flat so rows don't shade each other.
 - The model chain: weather → sun position → POA → reflection loss → cell temperature → DC power → system losses → inverter → AC.
+- The weather file `out/tmy.csv` is committed, so every number in this guide reproduces offline. If you
+  delete it, `energy.weather()` downloads the current PVGIS typical year, which covers a newer period and
+  gave about 1.8% more energy on 2026-11-30 (43,537 MWh, computed).
 
 **In the code:** [energy.py](energy.py). `simulate()` builds the pvlib model; `loss_steps()` builds the waterfall.
 

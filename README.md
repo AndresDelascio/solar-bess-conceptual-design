@@ -335,14 +335,14 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 | PV module | Canadian Solar CS6W-580TB-AG (TOPBiHiKu6), datasheet V2.1, Apr 2025 |
 | Inverter | SMA Sunny Central SC 4000 UP-US, datasheet SCXXXXUP-US-DS-en-27 |
 | Design temperatures | ASHRAE 2017 Fundamentals, Hamilton Intl (WMO 712630): 50-year low −30.6 °C, mean extreme low −21.7 °C. Both give 25 modules per string |
-| Weather (energy model) | PVGIS typical meteorological year (ERA5) |
+| Weather (energy model) | PVGIS typical meteorological year (ERA5), pinned in [`out/tmy.csv`](out/tmy.csv) |
 | Weather (PVsyst cross-check) | Meteonorm 9.0 synthetic hourly year, generated in PVsyst 8.1.8 |
 | Terrain | Natural Resources Canada, CanElevation HRDEM mosaic, 1 m lidar DTM (CGVD2013 heights). Contains information licensed under the Open Government Licence – Canada |
 
 ## Run it (Windows)
 
 1. Install Python 3.11 or newer, then open PowerShell in this folder.
-2. Create a virtual environment and install the three packages:
+2. Create a virtual environment and install the packages:
    ```powershell
    python -m venv .venv
    .venv\Scripts\python -m pip install -r requirements.txt
@@ -356,9 +356,12 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
    .venv\Scripts\python pvsyst\compare.py
    ```
 
-The first run downloads typical-year weather from PVGIS and the lidar terrain from NRCan, and
-caches them in `out/tmy.csv` and `out/dtm.tif`. To use your own parcel, change `SITE` in `basis.py`
-and delete both files. `.venv\Scripts\python grading.py` runs the grading self-checks on synthetic
+The weather file `out/tmy.csv` is committed, so the energy numbers reproduce offline. It is the
+PVGIS typical year (ERA5) I downloaded when I built the model. PVGIS has since moved to a newer
+period (2005 to 2023): a fresh download on 2026-11-30 gave about 43,537 MWh and 1,668 kWh/kWp,
+1.8% more (computed). The headline stays on the pinned file. The first run downloads the lidar
+terrain from NRCan and caches it in `out/dtm.tif`. To use your own parcel, change `SITE` in
+`basis.py` and delete both files; the weather is then downloaded again. `.venv\Scripts\python grading.py` runs the grading self-checks on synthetic
 ground. Open `out/site_layout.dxf`
 in AutoCAD or Civil 3D and click the **C-101 SITE PLAN** layout tab to see the sheet. Sheet E-001 is
 **out/E-001_single_line.dwg** (layout tab **E-001 SINGLE-LINE**); it is drawn by hand, so `main.py` does not rewrite it. Sheet C-102 is **out/C-102_grading.dwg** (layout tab
