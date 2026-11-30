@@ -82,7 +82,7 @@ flowchart LR
 | Load flow | 30.5 MVA export, main power transformer 93% loaded |
 | Fault current | 10.2 kA at the 115 kV POI, 6.3 kA on the 34.5 kV bus (grid strength **assumed**) |
 | Land | 48.7 ha (120 acres) fenced |
-| Terrain | Ground 188.3 to 196.1 m (lidar). Steepest tracker 3.5% N-S, 6.7% E-W. Grading 1,109 m³ cut / 1,237 m³ fill, 72 of 600 trackers |
+| Terrain | Ground 188.3 to 196.1 m (lidar). Steepest tracker 3.5% N-S, 6.7% E-W. Grading 1,109 m³ cut / 1,237 m³ fill over all 600 trackers; 72 need more than 10 m³ each (816 / 855 m³ of it) |
 | BESS | 9 × 5 MWh containers, 4 × 2.5 MW PCS, 4 × 2.75 MVA transformers, AC-coupled at 34.5 kV |
 | Schedule | Notice to proceed week 56, COD week 130; the main power transformer is the critical path |
 
@@ -221,8 +221,8 @@ Chart: [`pvsyst/compare.py`](pvsyst/compare.py).
 - **Why the monofacial runs differ.** Annual sunlight is almost the same (GHI 1,425 vs 1,409 kWh/m²,
   1.1% apart). The split is not: diffuse light is 36% of GHI in PVGIS and 45% in Meteonorm. More
   direct beam means more for a tracker to follow, so plane-of-array irradiance is 1,965 vs
-  1,848 kWh/m² (+6.3%), about the whole gap. pvlib here uses the Hay-Davies sky model and PVsyst
-  uses Perez; that difference was not separated out.
+  1,848 kWh/m² (+6.3%), about the whole gap. pvlib here (the PVWatts model chain) and PVsyst
+  both use the Perez sky model, so the gap is not a choice of transposition model.
 - **Bifacial gain.** The rear side adds 4.9% (VC1 vs VC0). This rests on PVsyst defaults, all
   **assumed**: ground albedo 0.20 all year, axis height 2.1 m, rear mismatch 10%, rear structure
   shading 5%. Snow cover in winter raises albedo, so the real gain is likely higher.
