@@ -82,7 +82,7 @@ flowchart LR
 | Load flow | 30.5 MVA export, main power transformer 93% loaded |
 | Fault current | 10.2 kA at the 115 kV POI, 6.3 kA on the 34.5 kV bus (grid strength **assumed**) |
 | Land | 48.7 ha (120 acres) fenced |
-| Terrain | Ground 188.3 to 196.1 m (lidar). Steepest tracker 3.5% N-S, 6.7% E-W. Grading 1,109 m³ cut / 1,237 m³ fill, 72 of 600 trackers |
+| Terrain | Ground 188.3 to 196.1 m (lidar). Steepest tracker 3.5% N-S, 6.7% E-W. Grading 1,109 m³ cut / 1,237 m³ fill over all 600 trackers; 72 need more than 10 m³ each (816 / 855 m³ of it) |
 | BESS | 9 × 5 MWh containers, 4 × 2.5 MW PCS, 4 × 2.75 MVA transformers, AC-coupled at 34.5 kV |
 | Schedule | Notice to proceed week 56, COD week 130; the main power transformer is the critical path |
 
@@ -150,8 +150,9 @@ existing ground (EG) and the graded trackers (FG), which differ only in those 72
 Those surfaces are drawn as A1 sheet C-102 in Civil 3D, to the spec in
 [`docs/C-102_grading_brief.md`](docs/C-102_grading_brief.md). The site layout is an XREF of C-101,
 EG shows 0.25 m / 1.0 m contours, and a TIN volume surface between EG and FG shows cut in red and fill
-in blue. Civil 3D computes the volumes on its own, from the triangles: **816 m³ cut and 855 m³ fill,
-the same as `grading.py`** (816 / 855) for the 72 graded corridors.
+in blue. Civil 3D computes the volumes from the triangles: **816 m³ cut and 855 m³ fill, the same
+as `grading.py`** (816 / 855) for the 72 graded corridors. Both surfaces come from `grading.py`, so
+this checks the volume sums and the LandXML export, not the grading design itself.
 
 ![Sheet C-102 conceptual grading plan](out/C-102_grading.png)
 
@@ -221,8 +222,8 @@ Chart: [`pvsyst/compare.py`](pvsyst/compare.py).
 - **Why the monofacial runs differ.** Annual sunlight is almost the same (GHI 1,425 vs 1,409 kWh/m²,
   1.1% apart). The split is not: diffuse light is 36% of GHI in PVGIS and 45% in Meteonorm. More
   direct beam means more for a tracker to follow, so plane-of-array irradiance is 1,965 vs
-  1,848 kWh/m² (+6.3%), about the whole gap. pvlib here uses the Hay-Davies sky model and PVsyst
-  uses Perez; that difference was not separated out.
+  1,848 kWh/m² (+6.3%), about the whole gap. pvlib here (the PVWatts model chain) and PVsyst
+  both use the Perez sky model, so the gap is not a choice of transposition model.
 - **Bifacial gain.** The rear side adds 4.9% (VC1 vs VC0). This rests on PVsyst defaults, all
   **assumed**: ground albedo 0.20 all year, axis height 2.1 m, rear mismatch 10%, rear structure
   shading 5%. Snow cover in winter raises albedo, so the real gain is likely higher.
@@ -281,6 +282,8 @@ lead time and crew rate is **assumed** and sits in `basis.SCHEDULE`.
 | 1.40 | 45,277 | 1,614 | 2.8% | 52.6 |
 | 1.50 | 47,449 | 1,581 | 4.8% | 55.7 |
 
+Computed by [`trade_study.py`](trade_study.py) on the pinned weather file
+([`out/dcac_sweep.csv`](out/dcac_sweep.csv)); the GCR sweep in the guide is in `out/gcr_sweep.csv`.
 More DC adds energy but clips more of it and needs more land. 1.30 sits in the usual 1.20–1.40
 range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 
@@ -317,7 +320,8 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 - Rectangular site with a generic yard. A real parcel needs setbacks, wetlands and drainage
   design. Grading covers the trackers only, with assumed vendor slope limits.
 - The weather file and PVsyst runs are for the first placeholder point, about 9 km southwest of the
-  parcel. That is inside one PVGIS ERA5 cell (about 30 km), so the energy doesn't change.
+  parcel. PVGIS picks different typical months at the two points: fresh downloads on 2026-11-30
+  gave 43,160 MWh there and 43,537 MWh at the parcel, 0.9% apart (computed).
 - AC studies are hand calcs: magnitudes only (no X/R ratio, no MV cable impedance, no bus
   voltages), on an assumed grid fault level. Next: confirm the POI fault level with the utility,
   then run load flow, short circuit and arc flash (IEEE 1584) in ETAP. MV conductor ampacity
@@ -335,14 +339,14 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 | PV module | Canadian Solar CS6W-580TB-AG (TOPBiHiKu6), datasheet V2.1, Apr 2025 |
 | Inverter | SMA Sunny Central SC 4000 UP-US, datasheet SCXXXXUP-US-DS-en-27 |
 | Design temperatures | ASHRAE 2017 Fundamentals, Hamilton Intl (WMO 712630): 50-year low −30.6 °C, mean extreme low −21.7 °C. Both give 25 modules per string |
-| Weather (energy model) | PVGIS typical meteorological year (ERA5) |
+| Weather (energy model) | PVGIS typical meteorological year (ERA5), pinned in [`out/tmy.csv`](out/tmy.csv) |
 | Weather (PVsyst cross-check) | Meteonorm 9.0 synthetic hourly year, generated in PVsyst 8.1.8 |
 | Terrain | Natural Resources Canada, CanElevation HRDEM mosaic, 1 m lidar DTM (CGVD2013 heights). Contains information licensed under the Open Government Licence – Canada |
 
 ## Run it (Windows)
 
-1. Install Python 3.11 or newer, then open PowerShell in this folder.
-2. Create a virtual environment and install the three packages:
+1. Install Python 3.12 or newer (the pinned numpy needs it), then open PowerShell in this folder.
+2. Create a virtual environment and install the packages:
    ```powershell
    python -m venv .venv
    .venv\Scripts\python -m pip install -r requirements.txt
@@ -355,10 +359,24 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
    ```powershell
    .venv\Scripts\python pvsyst\compare.py
    ```
+5. Optional: rerun the DC/AC and GCR trade studies:
+   ```powershell
+   .venv\Scripts\python trade_study.py
+   ```
+6. Optional: run the tests (annual energy vs the 42,773 MWh headline, plant counts, all 10 QA
+   checks). GitHub Actions runs `main.py` and these tests on every push
+   ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+   ```powershell
+   .venv\Scripts\python -m unittest test_design -v
+   ```
 
-The first run downloads typical-year weather from PVGIS and the lidar terrain from NRCan, and
-caches them in `out/tmy.csv` and `out/dtm.tif`. To use your own parcel, change `SITE` in `basis.py`
-and delete both files. `.venv\Scripts\python grading.py` runs the grading self-checks on synthetic
+The weather file `out/tmy.csv` is committed, so the energy numbers reproduce offline. It is the
+PVGIS typical year (ERA5) I downloaded when I built the model. PVGIS has since moved to a newer
+period (2005 to 2023): a fresh download on 2026-11-30 gave about 43,537 MWh and 1,668 kWh/kWp,
+1.8% more (computed). About half of that is the newer period and half is the parcel point (see
+the limitations above). The headline stays on the pinned file. The first run downloads the lidar
+terrain from NRCan and caches it in `out/dtm.tif`. To use your own parcel, change `SITE` in
+`basis.py` and delete both files; the weather is then downloaded again. `.venv\Scripts\python grading.py` runs the grading self-checks on synthetic
 ground. Open `out/site_layout.dxf`
 in AutoCAD or Civil 3D and click the **C-101 SITE PLAN** layout tab to see the sheet. Sheet E-001 is
 **out/E-001_single_line.dwg** (layout tab **E-001 SINGLE-LINE**); it is drawn by hand, so `main.py` does not rewrite it. Sheet C-102 is **out/C-102_grading.dwg** (layout tab

@@ -58,7 +58,7 @@ Steps:
 - Volume table: Analyze > Volumes Dashboard > add `VOL EG-FG`, read the numbers, and type them into a small table (`TABLE`) on `C-ANNO-VOL`. Columns: Surface, Cut (m3), Fill (m3), Net (m3).
 
 ## 6. Results to check
-`main.py` computes these from the same lidar. The Civil 3D numbers come from a separate TIN calculation, so they are an independent check.
+`main.py` computes these from the same lidar. The Civil 3D numbers come from a separate TIN calculation on surfaces that `grading.py` wrote, so they check the volume sums and the export, not the grading design.
 
 | Item | grading.py | Civil 3D should read |
 |---|---|---|
@@ -100,4 +100,4 @@ then that `FG` imported with all its faces.
 - **Why so little grading?** The site is flat farmland (8 m of relief over 49 ha). Most trackers fit within the pile reveal tolerance, so only 72 of 600 need earthwork.
 - **Why do cut and fill nearly balance?** Each corridor is graded to its own best-fit line, so cut on the high side feeds fill on the low side. Net import is about 40 m3.
 - **What is missing?** Swell/shrink factors, roads, pads, drainage and a survey. Those come at 30% design.
-- **Why trust the volumes?** Two independent calculations agree: `grading.py` sums the excess along each tracker, and Civil 3D computes the TIN volume between the two surfaces.
+- **Why trust the volumes?** Two separate volume calculations agree: `grading.py` sums the excess along each tracker, and Civil 3D computes the TIN volume between the two surfaces. The finished-grade surface itself comes from `grading.py`, so this does not check the grading design (best-fit line, reveal tolerance).

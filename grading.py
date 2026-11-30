@@ -70,8 +70,14 @@ def ground(cache, lay):
     buf = b.GRADING["buffer_m"] + 1                           # +1 m: the service drops the last row / column
     if not cache.exists():
         box = (e0 - buf, n0 - buf, e0 + round(lay["fence_w"]) + buf, n0 + round(lay["fence_h"]) + buf)
-        with urllib.request.urlopen(WCS.format(*box), timeout=120) as r:
-            cache.write_bytes(r.read())
+        for attempt in range(3):                              # the NRCan service sometimes times out: try 3 times
+            try:
+                with urllib.request.urlopen(WCS.format(*box), timeout=120) as r:
+                    cache.write_bytes(r.read())
+                break
+            except OSError:                                   # URLError and TimeoutError are both OSError
+                if attempt == 2:
+                    raise
     z, e00, n00 = read_tif(cache)
     assert not np.isnan(z).any(), f"gaps in {cache.name}: delete it and rerun"
     assert np.ptp(z) > 1, f"{cache.name} looks flat: not lidar ground, delete it and rerun"
