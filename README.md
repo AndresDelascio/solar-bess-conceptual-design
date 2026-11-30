@@ -282,6 +282,8 @@ lead time and crew rate is **assumed** and sits in `basis.SCHEDULE`.
 | 1.40 | 45,277 | 1,614 | 2.8% | 52.6 |
 | 1.50 | 47,449 | 1,581 | 4.8% | 55.7 |
 
+Computed by [`trade_study.py`](trade_study.py) on the pinned weather file
+([`out/dcac_sweep.csv`](out/dcac_sweep.csv)); the GCR sweep in the guide is in `out/gcr_sweep.csv`.
 More DC adds energy but clips more of it and needs more land. 1.30 sits in the usual 1.20–1.40
 range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 
@@ -356,6 +358,10 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 4. Optional: redraw the PVsyst cross-check chart:
    ```powershell
    .venv\Scripts\python pvsyst\compare.py
+   ```
+5. Optional: rerun the DC/AC and GCR trade studies:
+   ```powershell
+   .venv\Scripts\python trade_study.py
    ```
 
 The weather file `out/tmy.csv` is committed, so the energy numbers reproduce offline. It is the

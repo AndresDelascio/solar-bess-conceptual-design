@@ -52,6 +52,7 @@ layout.py      site layout -> DXF for AutoCAD (with the A1 sheet C-101) + PNG
 energy.py      weather, pvlib simulation, energy charts
 schedule.py    critical-path schedule, design to COD
 main.py        runs everything, takeoff, QA/QC checks, summary sheet
+trade_study.py DC/AC and GCR sweeps behind the trade-study tables
 out/           all results (regenerated each run)
 ```
 
@@ -169,6 +170,7 @@ Strings needed      = 5,200 / 14.5 kW = 358.6 → round up to whole trackers (3 
 
 Total energy keeps rising, but each extra panel produces less (kWh/kWp falls). The best ratio
 is an *economic* decision: the cost of extra panels vs the value of the extra MWh. 1.25–1.35 is typical.
+`python trade_study.py` reruns this sweep and writes `out/dcac_sweep.csv`.
 </details>
 
 ---
@@ -252,6 +254,7 @@ Arizona the same loss would be closer to −6 to −8%.
 | 0.45 | 41,443 (−3.1%) | 38.4 |
 
 Tighter rows lose energy to backtracking but save about 10 ha. Land cost and lease terms usually decide.
+`python trade_study.py` reruns this sweep and writes `out/gcr_sweep.csv`.
 </details>
 
 **Challenge:** the yard takes a whole block cell (~7 ha) but the substation and BESS need well
