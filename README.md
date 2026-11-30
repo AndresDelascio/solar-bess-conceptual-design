@@ -317,7 +317,8 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 - Rectangular site with a generic yard. A real parcel needs setbacks, wetlands and drainage
   design. Grading covers the trackers only, with assumed vendor slope limits.
 - The weather file and PVsyst runs are for the first placeholder point, about 9 km southwest of the
-  parcel. That is inside one PVGIS ERA5 cell (about 30 km), so the energy doesn't change.
+  parcel. PVGIS picks different typical months at the two points: fresh downloads on 2026-11-30
+  gave 43,160 MWh there and 43,537 MWh at the parcel, 0.9% apart (computed).
 - AC studies are hand calcs: magnitudes only (no X/R ratio, no MV cable impedance, no bus
   voltages), on an assumed grid fault level. Next: confirm the POI fault level with the utility,
   then run load flow, short circuit and arc flash (IEEE 1584) in ETAP. MV conductor ampacity
@@ -359,7 +360,8 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 The weather file `out/tmy.csv` is committed, so the energy numbers reproduce offline. It is the
 PVGIS typical year (ERA5) I downloaded when I built the model. PVGIS has since moved to a newer
 period (2005 to 2023): a fresh download on 2026-11-30 gave about 43,537 MWh and 1,668 kWh/kWp,
-1.8% more (computed). The headline stays on the pinned file. The first run downloads the lidar
+1.8% more (computed). About half of that is the newer period and half is the parcel point (see
+the limitations above). The headline stays on the pinned file. The first run downloads the lidar
 terrain from NRCan and caches it in `out/dtm.tif`. To use your own parcel, change `SITE` in
 `basis.py` and delete both files; the weather is then downloaded again. `.venv\Scripts\python grading.py` runs the grading self-checks on synthetic
 ground. Open `out/site_layout.dxf`
