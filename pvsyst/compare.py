@@ -49,9 +49,8 @@ def main():
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 7.5), height_ratios=[2, 1], sharex=True)
     df.plot.bar(ax=a1, rot=0, width=0.8, color=["#E8A33D", "#5B7DB1", "#43A047"])
     a1.set(ylabel="AC energy to grid (MWh)",
-           title="Energy cross-check: Python (pvlib) vs PVsyst 8.1.8 trial, " + ", ".join(
-               f"{k.split(',')[0].replace('PVsyst ', '')} {v:,.0f}" for k, v in annual.items()) + " MWh/yr")
-    a1.legend(fontsize=8.5)
+           title="Monthly AC energy (modelled): Python (pvlib) vs PVsyst 8.1.8 trial")
+    a1.legend([f"{k}: {v:,.0f} MWh/yr" for k, v in annual.items()], fontsize=8.5)   # annual totals in the legend
     ghi.plot.bar(ax=a2, rot=0, width=0.7, color=["#E8A33D", "#5B7DB1"])
     a2.set(ylabel="GHI (kWh/m²)", title="Weather input: global horizontal irradiation by month")
     a2.legend(fontsize=8.5)
