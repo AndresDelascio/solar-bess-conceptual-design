@@ -133,6 +133,8 @@ SHEET = dict(number="C-101", rev="A", date="2026-11-27", scale=1500,  # scale: 1
 def to_dxf(lay, path, p, bess):
     """Write the layout to a DXF that AutoCAD / Civil 3D opens directly: model space in metres, plus a
     plottable A1 sheet (paper space, mm) with title block, scaled viewport, legend, notes, north arrow, scale bar."""
+    # Fixed header dates and GUIDs: the same inputs give the same DXF bytes, so git shows only real changes.
+    ezdxf.options.write_fixed_meta_data_for_testing = True
     doc = ezdxf.new("R2013", units=ezdxf.units.M)
     msp = doc.modelspace()
     for layer, (aci, *_) in STYLE.items():

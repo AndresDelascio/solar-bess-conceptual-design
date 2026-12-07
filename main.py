@@ -187,7 +187,7 @@ def summary_sheet(s, p, bess, lay, mwh, spec_yield, vd_total, checks):
         ax.axis("off")
     fig.suptitle(f"{p['ac_kw'] / 1000:.0f} MWac Solar + {b.BESS['mw']} MW / {bess['usable_mwh']} MWh BESS "
                  f"- Conceptual Design", fontsize=15, weight="bold", x=0.02, ha="left")
-    fig.text(0.02, 0.9, f"{b.SITE['name']}  |  {b.AUTHOR}  |  {datetime.date.today():%B %Y}  |  "
+    fig.text(0.02, 0.9, f"{b.SITE['name']}  |  {b.AUTHOR}  |  {datetime.date.fromisoformat(layout.SHEET['date']):%B %Y}  |  "
                           "Python, pvlib, AutoCAD, Civil 3D", fontsize=9, color="dimgray")
     facts = [
         ("DC / AC", f"{p['dc_kw'] / 1000:.1f} MWdc / {p['ac_kw'] / 1000:.0f} MWac ({p['dc_kw'] / p['ac_kw']:.2f})"),
@@ -207,7 +207,7 @@ def summary_sheet(s, p, bess, lay, mwh, spec_yield, vd_total, checks):
         ax.text(0.04, 0.95 - i * 0.105 - 0.045, v, fontsize=10, weight="bold", transform=ax.transAxes)
     fig.text(0.98, 0.01, "Conceptual only. Equipment: Canadian Solar CS6W-580TB-AG, SMA SC 4000 UP-US. ERA5 weather reads high. Not for construction.",
              fontsize=7, color="dimgray", ha="right")
-    fig.savefig(OUT / "project_sheet.pdf")
+    fig.savefig(OUT / "project_sheet.pdf", metadata={"CreationDate": None})   # no timestamp: same bytes each run
     fig.savefig(OUT / "project_sheet.png", dpi=150)
     plt.close(fig)
 
