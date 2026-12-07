@@ -151,6 +151,8 @@ def to_dxf(lay, path, p, bess):
         mt.set_location((x, y), attachment_point=5)          # 5 = middle centre
         mt.set_bg_color("canvas", scale=1.3)                 # background mask so labels read over trackers
     _sheet(doc, lay, p, bess)
+    for name in sorted(doc.entitydb.dxf_types_in_use()):   # ezdxf adds these CLASS entries from a set, whose
+        doc.classes.add_class(name)                         # order changes per run; register them sorted first
     doc.saveas(path)
 
 
