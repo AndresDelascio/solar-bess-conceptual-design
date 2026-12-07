@@ -213,8 +213,9 @@ def plot(g, lay, trk, path):
                  f"> {b.GRADING['minor_m3']:g} m3 of grading | {b.SITE['name']}")
     ax.set_xlabel("m east of SW fence corner (UTM 17N grid)")
     ax.set_ylabel("m north")
-    fig.savefig(path, dpi=200, bbox_inches="tight")
+    fig.savefig(path, dpi=110, bbox_inches="tight")
     plt.close(fig)
+    Image.open(path).convert("RGB").quantize(128).save(path, optimize=True)   # 128-colour palette: about 3x smaller PNG
 
 
 if __name__ == "__main__":                                    # self-checks: python grading.py

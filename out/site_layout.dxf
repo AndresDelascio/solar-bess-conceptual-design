@@ -493,19 +493,19 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461374.8493981482
+2451545.0
   9
 $TDUCREATE
  40
-2458532.153996898
+2451545.0
   9
 $TDUPDATE
  40
-2461374.8493981482
+2451545.0
   9
 $TDUUPDATE
  40
-2458532.1544311
+2451545.0
   9
 $TDINDWG
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BF6F157E-C672-4CD1-9E56-DFAD6B540B52}
+{00000000-0000-0000-0000-000000000000}
   9
 $VERSIONGUID
   2
-{6DDA10D6-A223-49E7-AB59-9076FD12AB5F}
+{00000000-0000-0000-0000-000000000000}
   9
 $EXTNAMES
 290
@@ -1135,6 +1135,86 @@ ObjectDBX Classes
   0
 CLASS
   1
+ACDBPLACEHOLDER
+  2
+AcDbPlaceHolder
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+DICTIONARYVAR
+  2
+AcDbDictionaryVar
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+LAYOUT
+  2
+AcDbLayout
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+MATERIAL
+  2
+AcDbMaterial
+  3
+ObjectDBX Classes
+ 90
+1153
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
+MLEADERSTYLE
+  2
+AcDbMLeaderStyle
+  3
+ACDB_MLEADERSTYLE_CLASS
+ 90
+4095
+ 91
+0
+280
+0
+281
+0
+  0
+CLASS
+  1
 SUN
   2
 AcDbSun
@@ -1167,22 +1247,6 @@ ObjectDBX Classes
   0
 CLASS
   1
-MATERIAL
-  2
-AcDbMaterial
-  3
-ObjectDBX Classes
- 90
-1153
- 91
-0
-280
-0
-281
-0
-  0
-CLASS
-  1
 SCALE
   2
 AcDbScale
@@ -1206,38 +1270,6 @@ AcDbTableStyle
 ObjectDBX Classes
  90
 4095
- 91
-0
-280
-0
-281
-0
-  0
-CLASS
-  1
-MLEADERSTYLE
-  2
-AcDbMLeaderStyle
-  3
-ACDB_MLEADERSTYLE_CLASS
- 90
-4095
- 91
-0
-280
-0
-281
-0
-  0
-CLASS
-  1
-DICTIONARYVAR
-  2
-AcDbDictionaryVar
-  3
-ObjectDBX Classes
- 90
-0
  91
 0
 280
@@ -1316,38 +1348,6 @@ RASTERVARIABLES
 AcDbRasterVariables
   3
 ISM
- 90
-0
- 91
-0
-280
-0
-281
-0
-  0
-CLASS
-  1
-LAYOUT
-  2
-AcDbLayout
-  3
-ObjectDBX Classes
- 90
-0
- 91
-0
-280
-0
-281
-0
-  0
-CLASS
-  1
-ACDBPLACEHOLDER
-  2
-AcDbPlaceHolder
-  3
-ObjectDBX Classes
  90
 0
  91
@@ -28957,7 +28957,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-30T01:23:08.149772+00:00
+0.0 @ 2000-01-01T00:00:00.000000+00:00
   0
 LAYOUT
   5
@@ -29097,7 +29097,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-30T01:23:08.205559+00:00
+0.0 @ 2000-01-01T00:00:00.000000+00:00
   0
 ENDSEC
   0
