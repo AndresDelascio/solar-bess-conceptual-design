@@ -9,7 +9,7 @@ because they use AutoCAD and PVsyst.
 
 ## Part 0: Install the tools
 
-You already have **Python 3.13**, **Git** and the **GitHub CLI** (`gh`); I checked. Install the rest yourself, in this order:
+You need **Python 3.13** (3.12 or newer works), **Git** and the **GitHub CLI** (`gh`). Then install the rest in this order:
 
 | # | Tool | Cost | Get it from | Needed for |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ You already have **Python 3.13**, **Git** and the **GitHub CLI** (`gh`); I check
 | 4 | **Google Earth Pro** (desktop) | Free | https://www.google.com/earth/about/versions/ | Picking and measuring a real parcel |
 | 5 | **AutoCAD** 30-day trial | Free trial | https://www.autodesk.com/products/autocad/free-trial | Lesson 5 (layout) |
 | 6 | **PVsyst** 30-day trial | Free trial | https://www.pvsyst.com (Download) | Lesson 10 (energy cross-check) |
-| 7 | *Optional:* Civil 3D 30-day trial | Free trial | https://www.autodesk.com/products/civil-3d/free-trial | Grading and topography (beyond this project) |
+| 7 | *Optional:* Civil 3D 30-day trial | Free trial | https://www.autodesk.com/products/civil-3d/free-trial | Lesson 14 (grading plan C-102) |
 | 8 | *Optional:* DWG TrueView | Free | https://www.autodesk.com/products/dwg/viewers | Viewing the DXF after the AutoCAD trial ends |
 
 > **Trial timing:** AutoCAD and PVsyst start a 30-day clock when you first launch them.
@@ -41,7 +41,7 @@ python -m venv .venv
 ```
 
 3. VS Code may ask "Select interpreter". Pick the one that shows `.venv`.
-4. Success: the terminal prints the summary and ends with 9 `[PASS]` lines, and `out/` fills with drawings.
+4. Success: the terminal prints the summary and ends with 10 `[PASS]` lines, and `out/` fills with drawings.
 
 **How the code is organized:** one file per topic, run in the order a designer works.
 
@@ -52,6 +52,7 @@ layout.py      site layout -> DXF for AutoCAD (with the A1 sheet C-101) + PNG
 energy.py      weather, pvlib simulation, energy charts
 schedule.py    critical-path schedule, design to COD
 main.py        runs everything, takeoff, QA/QC checks, summary sheet
+trade_study.py DC/AC and GCR sweeps behind the trade-study tables
 out/           all results (regenerated each run)
 ```
 
@@ -169,6 +170,7 @@ Strings needed      = 5,200 / 14.5 kW = 358.6 → round up to whole trackers (3 
 
 Total energy keeps rising, but each extra panel produces less (kWh/kWp falls). The best ratio
 is an *economic* decision: the cost of extra panels vs the value of the extra MWh. 1.25–1.35 is typical.
+`python trade_study.py` reruns this sweep and writes `out/dcac_sweep.csv`.
 </details>
 
 ---
@@ -183,6 +185,9 @@ is an *economic* decision: the cost of extra panels vs the value of the extra MW
 - **TMY** (typical meteorological year) = 12 representative months stitched into one year, used for long-term averages.
 - **Backtracking:** at low sun angles, trackers rotate *back* toward flat so rows don't shade each other.
 - The model chain: weather → sun position → POA → reflection loss → cell temperature → DC power → system losses → inverter → AC.
+- The weather file `out/tmy.csv` is committed, so every number in this guide reproduces offline. If you
+  delete it, `energy.weather()` downloads the current PVGIS typical year, which covers a newer period and
+  gave about 1.8% more energy on 2026-11-30 (43,537 MWh, computed).
 
 **In the code:** [energy.py](energy.py). `simulate()` builds the pvlib model; `loss_steps()` builds the waterfall.
 
@@ -249,6 +254,7 @@ Arizona the same loss would be closer to −6 to −8%.
 | 0.45 | 41,443 (−3.1%) | 38.4 |
 
 Tighter rows lose energy to backtracking but save about 10 ha. Land cost and lease terms usually decide.
+`python trade_study.py` reruns this sweep and writes `out/gcr_sweep.csv`.
 </details>
 
 **Challenge:** the yard takes a whole block cell (~7 ha) but the substation and BESS need well
@@ -374,7 +380,8 @@ Two independent paths agreeing is strong evidence both are right.
 
 Menu names vary slightly by PVsyst version, so follow them in spirit:
 
-1. **Project design → Grid-connected** → new project. Set the site by coordinates (42.95, −79.85).
+1. **Project design → Grid-connected** → new project. Set the site by coordinates (43.0118, −79.78), the `SITE` point in `basis.py`.
+   (My PVsyst runs used the first placeholder point, 42.95, −79.85, about 9 km away.)
    Use PVsyst's built-in Meteonorm weather (a different source from our ERA5, which is the point).
 2. **Project settings:** set the lower design temperature for the absolute voltage limit to −30.6 °C, to match `T_MIN_C`.
 3. **Orientation:** tracking, horizontal axis, north-south, with backtracking. Pitch 6.51 m, collector width 2.28 m, rotation limits ±60°.
@@ -382,7 +389,7 @@ Menu names vary slightly by PVsyst version, so follow them in spirit:
    25 modules in series, 1,800 strings, 5 inverters. PVsyst will warn you if string voltages break limits. Compare with Lesson 2.
 5. **Detailed losses:** soiling 2%, availability 1%; match the others in `LOSSES` as closely as PVsyst allows.
 6. **Simulate** and open the report. Compare specific yield and the loss diagram with [out/loss_waterfall.png](out/loss_waterfall.png).
-7. Write the result in the README: "PVsyst (Meteonorm): X kWh/kWp vs pvlib (ERA5): 1,639 kWh/kWp (−Y%), mainly due to …"
+7. Compare with my result in the README: PVsyst VC0 (Meteonorm, monofacial) 1,542 kWh/kWp vs pvlib (ERA5) 1,639 kWh/kWp (−5.9%), mainly from the direct/diffuse split.
 
 Expect PVsyst to come out lower. Explaining *why* is worth more than matching exactly.
 
@@ -560,7 +567,8 @@ Its lead time is longer than everything else, and its specification (MVA, voltag
   **fill** (blue). A band of ±0.05 m is hidden so that small differences don't show up as noise.
 - Its volume is the space between the two surfaces, worked out from the triangles. `grading.py` instead adds up
   the excess along each tracker. Same ground, two separate calculations, and they agree:
-  **816 m³ cut and 855 m³ fill** in both.
+  **816 m³ cut and 855 m³ fill** in both. FG comes from `grading.py`, so this checks the volume sums
+  and the export to Civil 3D, not the grading design itself.
 - **Bank volume** is soil as it lies in the ground. Dug soil swells (roughly 10-30%), and fill compacts. Those
   factors are not applied at concept stage (note 4 on the sheet).
 - The site layout is an **XREF** (external reference) of the C-101 drawing. If C-101 changes, C-102 picks the

@@ -70,8 +70,14 @@ def ground(cache, lay):
     buf = b.GRADING["buffer_m"] + 1                           # +1 m: the service drops the last row / column
     if not cache.exists():
         box = (e0 - buf, n0 - buf, e0 + round(lay["fence_w"]) + buf, n0 + round(lay["fence_h"]) + buf)
-        with urllib.request.urlopen(WCS.format(*box), timeout=120) as r:
-            cache.write_bytes(r.read())
+        for attempt in range(3):                              # the NRCan service sometimes times out: try 3 times
+            try:
+                with urllib.request.urlopen(WCS.format(*box), timeout=120) as r:
+                    cache.write_bytes(r.read())
+                break
+            except OSError:                                   # URLError and TimeoutError are both OSError
+                if attempt == 2:
+                    raise
     z, e00, n00 = read_tif(cache)
     assert not np.isnan(z).any(), f"gaps in {cache.name}: delete it and rerun"
     assert np.ptp(z) > 1, f"{cache.name} looks flat: not lidar ground, delete it and rerun"
@@ -207,8 +213,9 @@ def plot(g, lay, trk, path):
                  f"> {b.GRADING['minor_m3']:g} m3 of grading | {b.SITE['name']}")
     ax.set_xlabel("m east of SW fence corner (UTM 17N grid)")
     ax.set_ylabel("m north")
-    fig.savefig(path, dpi=200, bbox_inches="tight")
+    fig.savefig(path, dpi=110, bbox_inches="tight")
     plt.close(fig)
+    Image.open(path).convert("RGB").quantize(128).save(path, optimize=True)   # 128-colour palette: about 3x smaller PNG
 
 
 if __name__ == "__main__":                                    # self-checks: python grading.py

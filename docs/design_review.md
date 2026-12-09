@@ -46,6 +46,7 @@ Status is for this package as issued.
 - [x] Voltage drop uses lengths measured from the layout, not a guess
 - [x] Fault and load flow results list their assumed inputs (grid fault level, transformer impedance)
 - [ ] Hand check of one result per calculation by a second person (no second reviewer on this project)
+- [ ] DC feeder ampacity: `electrical.voltage_drop()` computes a 418 A design current per combiner feeder (125% of Isc × 24 strings), but it is not yet compared with the CSA C22.1 ampacity table for the chosen installation method (direct buried or in conduit, with derating), so the 500 kcmil Al size is checked for voltage drop only
 
 **Drawings (C-101, C-102, E-001)**
 - [x] Title block complete: project, sheet number, title, scale, revision, date, drawn by

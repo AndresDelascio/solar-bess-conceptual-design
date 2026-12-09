@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # The lidar tile (out/dtm.tif, gitignored) is downloaded from NRCan on the first run, then cached here
+      # so CI does not depend on the service every time. Weather comes from the pinned out/tmy.csv.
+      - uses: actions/cache@v4
+        with:
+          path: out/dtm.tif
+          key: nrcan-dtm-${{ hashFiles('basis.py') }}
+      - run: python main.py
+      # Committed text outputs must match what the code produces now (PNGs differ by platform fonts, so not checked)
+      - run: git diff --exit-code -- out/summary.txt out/takeoff.csv out/schedule.csv out/site_layout.dxf
+      - run: python -m unittest discover -v

@@ -1,14 +1,49 @@
 # Conceptual Design: 20 MWac Solar + 10 MW / 40 MWh BESS, Southern Ontario
 
-A complete concept-stage design package for a greenfield, utility-scale solar farm with battery
-storage near Cayuga, Ontario: three drawing sheets, electrical studies, an energy model checked in
-PVsyst, a quantity takeoff, a schedule, a design review and seven rendered views. To rebuild it, see
-[Run it](#run-it-windows).
+A concept-stage design package (desk study) for a greenfield, utility-scale solar farm with
+battery storage near Cayuga, Ontario: three drawing sheets, electrical studies, an energy model
+checked in PVsyst, a quantity takeoff, a schedule, a design review and seven
+rendered views ([13](#13-rendered-views)). The ground is real 1 m
+lidar, but the parcel is not surveyed and the grid and schedule inputs are assumed ([Limits](#limits)).
 
-[![R-01 aerial view of the concept plant](out/renders/R-01.jpg)](out/renders/R-01.jpg)
-*Conceptual render (Blender), not a photograph: the 600 trackers, roads and equipment as `layout.py` places them, on the
-1 m lidar ground at true scale. Every number on it is computed in the same run. More views in
-[13. Rendered views](#13-rendered-views).*
+Modelled annual energy is **40.2 to 42.8 GWh/yr** (1,542 to 1,639 kWh/kWp): PVsyst on Meteonorm
+weather at the low end, pvlib on PVGIS weather at the high end. `python main.py` rebuilds every
+Python output and fails if any of the 10 QA checks fails ([Run it](#run-it-windows)).
+
+![Project sheet: site layout of five tracker blocks with the substation and BESS yard, key figures, single-line diagram, monthly energy and a loss waterfall](out/project_sheet.png)
+
+*One-page project sheet written by `main.py` ([PDF](out/project_sheet.pdf)). Energy figures on it are modelled, not measured.*
+
+## Results
+
+| | | Basis |
+|---|---|---|
+| Plant | 20.0 MWac / 26.10 MWdc (DC/AC 1.30), 5 blocks × 4.0 MVA central inverters | computed |
+| Strings | 25 × 580 W bifacial modules, 1,800 strings, 45,000 modules | computed from datasheets |
+| Racking | 600 single-axis trackers (1P, 75 modules), GCR 0.35, 6.51 m row pitch | computed |
+| BESS | 10 MW / 40 MWh usable: 9 × 5 MWh containers, 4 × 2.5 MW PCS, 4 × 2.75 MVA transformers, AC-coupled at 34.5 kV | computed |
+| Grid | 115 kV point of interconnection (POI) | assumed |
+| Annual energy | 42,773 MWh, 1,639 kWh/kWp, 24.4% AC capacity factor (PVsyst: 40,248 to 42,223 MWh) | modelled, high side |
+| Tracker vs fixed 30° | +15.2% annual energy | modelled |
+| DC voltage drop | 2.28% worst-case circuit (0.72% string + 1.56% feeder) | computed |
+| Load flow | 30.5 MVA export, main power transformer 93% loaded | computed |
+| Fault current | 10.2 kA at the 115 kV POI, 6.3 kA on the 34.5 kV bus | computed on an assumed 2,000 MVA grid |
+| Land | 48.7 ha (120 acres) fenced | computed from the layout |
+| Terrain | Ground 188.3 to 196.1 m. Steepest tracker 3.5% N-S, 6.7% E-W | measured lidar, computed slopes |
+| Grading | 1,109 m³ cut / 1,237 m³ fill over all 600 trackers; 72 need more than 10 m³ each (816 / 855 m³ of it) | computed on lidar |
+| Schedule | Notice to proceed week 56, COD week 130; the main power transformer is the critical path | assumed durations |
+| Checks | 10 automated QA/QC checks pass on every run | computed |
+
+The electrical numbers are worked by hand in [docs/calculations.md](docs/calculations.md), and
+[`test_calcs.py`](test_calcs.py) repeats each one and checks the code against it.
+
+## Limits
+
+> **Conceptual only, not for construction.** Equipment values come from real datasheets; the parcel
+> has no survey, title or setbacks. The grid fault level, transformer impedances, schedule durations
+> and tracker slope limits are **assumed**. The energy model's weather year is optimistic for a
+> tracker (PVsyst on other weather gives 5.9% less), and the AC studies are hand calcs, not ETAP.
+> Every input is in [`basis.py`](basis.py), and every assumed value is marked **assumed**. Full list: [Known limitations](#known-limitations--next-steps).
 
 ## Software and what each one produced
 
@@ -16,11 +51,11 @@ Click any sheet for the full-resolution image; the PDF links open a zoomable A1 
 
 | Software | What I did in it | Output |
 |---|---|---|
-| **AutoCAD 2027** | Drafted the single-line diagram: every device a block with its ratings as attributes, E- and G- discipline layers, title block, A1 plot | [<img src="out/E-001_single_line.png" width="300">](out/E-001_single_line.png)<br>**E-001** single-line · [PDF](out/E-001_single_line.pdf) · [DWG](out/E-001_single_line.dwg) |
-| **Civil 3D 2027** | C-101: opened the generated layout, dimensioned and plotted it. C-102: built existing and graded TIN surfaces from lidar, a volume surface, cut/fill bands and a volume table | [<img src="out/site_layout_sheet.png" width="300">](out/site_layout_sheet.png)<br>**C-101** site plan · [PDF](out/site_layout_sheet.pdf) · [DWG](out/site_layout.dwg)<br>[<img src="out/C-102_grading.png" width="300">](out/C-102_grading.png)<br>**C-102** grading plan · [PDF](out/C-102_grading.pdf) · [DWG](out/C-102_grading.dwg) |
-| **PVsyst 8.1** | Rebuilt the plant (same module, inverter, strings, trackers, losses) on Meteonorm weather, monofacial and bifacial runs, to check the energy estimate | [<img src="out/pvsyst_crosscheck.png" width="300">](out/pvsyst_crosscheck.png)<br>Reports: [VC0](pvsyst/VC0_report.pdf) · [VC1](pvsyst/VC1_report.pdf) · [comparison](#9-energy-cross-check-in-pvsyst) |
-| **Blender 5.3** | Scripted scene from the design data: lidar terrain, 600 trackers rotated to the computed sun angle, equipment massing; seven rendered views with numbers from the same run | [<img src="out/renders/R-02.jpg" width="300">](out/renders/R-02.jpg)<br>**R-01 to R-07** · [rendered views](#13-rendered-views) |
-| **Python** (pvlib, ezdxf) | String and plant sizing, layout DXF, energy model, load flow and short circuit, lidar grading, takeoff, schedule and 10 QA checks: one command rebuilds it all | [<img src="out/project_sheet.png" width="300">](out/project_sheet.png)<br>[Project sheet](out/project_sheet.pdf) · [takeoff](out/takeoff.csv) · [schedule](out/schedule.png) |
+| **AutoCAD 2027** | Drafted the single-line diagram: every device a block with its ratings as attributes, E- and G- discipline layers, title block, A1 plot | [<img src="out/E-001_single_line.png" width="300" alt="Sheet E-001 single-line diagram, drafted in AutoCAD">](out/E-001_single_line.png)<br>**E-001** single-line · [PDF](out/E-001_single_line.pdf) · [DWG](out/E-001_single_line.dwg) |
+| **Civil 3D 2027** | C-101: opened the generated layout, dimensioned and plotted it. C-102: built existing and graded TIN surfaces from lidar, a volume surface, cut/fill bands and a volume table | [<img src="out/site_layout_sheet.png" width="300" alt="Sheet C-101 site plan, plotted from Civil 3D">](out/site_layout_sheet.png)<br>**C-101** site plan · [PDF](out/site_layout_sheet.pdf) · [DWG](out/site_layout.dwg)<br>[<img src="out/C-102_grading.png" width="300" alt="Sheet C-102 grading plan with cut and fill, drafted in Civil 3D">](out/C-102_grading.png)<br>**C-102** grading plan · [PDF](out/C-102_grading.pdf) · [DWG](out/C-102_grading.dwg) |
+| **PVsyst 8.1** | Rebuilt the plant (same module, inverter, strings, trackers, losses) on Meteonorm weather, monofacial and bifacial runs, to check the energy estimate | [<img src="out/pvsyst_crosscheck.png" width="300" alt="Monthly energy, Python vs PVsyst">](out/pvsyst_crosscheck.png)<br>Reports: [VC0](pvsyst/VC0_report.pdf) · [VC1](pvsyst/VC1_report.pdf) · [comparison](#9-energy-cross-check-in-pvsyst) |
+| **Blender 5.3** | Scripted scene from the design data: lidar terrain, 600 trackers rotated to the computed sun angle, equipment massing; seven rendered views with numbers from the same run | [<img src="out/renders/R-02.jpg" width="300" alt="Rendered plan of the plant, Blender">](out/renders/R-02.jpg)<br>**R-01 to R-07** · [rendered views](#13-rendered-views) |
+| **Python** (pvlib, ezdxf) | String and plant sizing, layout DXF, energy model, load flow and short circuit, lidar grading, takeoff, schedule and 10 QA checks: one command rebuilds it all | [<img src="out/project_sheet.png" width="300" alt="One-page project sheet generated by main.py">](out/project_sheet.png)<br>[Project sheet](out/project_sheet.pdf) · [takeoff](out/takeoff.csv) · [schedule](out/schedule.png) |
 
 ETAP was not used: its two concept studies are hand calcs here, with
 [what ETAP would add](#7-electrical-studies-the-etap-scope). The takeoff and schedule CSVs open in Excel.
@@ -36,8 +71,8 @@ flowchart LR
   PY -- "ratings, drafting brief" --> A["AutoCAD<br>E-001 single-line"]
   PY -- "same plant, other weather" --> PV["PVsyst<br>energy check"]
   PY -- "terrain, trackers, sun angle" --> BL["Blender<br>R-01 to R-07 renders"]
-  C2 -- "816 / 855 m³" --> Q["QA: 10 checks,<br>design review"]
-  PV -- "−1.3% to −5.9%" --> Q
+  C2 -- "volumes match:<br>816 / 855 m³" --> Q["QA: 10 checks,<br>design review"]
+  PV -- "independent check:<br>1.3–5.9% lower" --> Q
   PY --> Q
 ```
 
@@ -49,21 +84,11 @@ flowchart LR
 | Python ↔ PVsyst | Within 1.3–5.9%; the gap is traced to the weather file's diffuse share |
 | Python → Blender | The render stops unless it holds 600 trackers and 45,000 modules, and every panel faces the sun |
 
-## The plant
+The first three are consistency checks: they show each tool received the same numbers, not that
+the numbers are right. The PVsyst rebuild, on other software and other weather, is the only
+independent check of a result.
 
-| | |
-|---|---|
-| Size | 20.0 MWac / 26.10 MWdc, 45,000 bifacial modules on 600 single-axis trackers, 5 × 4.0 MVA inverter blocks |
-| Battery | 10 MW / 40 MWh, AC-coupled at 34.5 kV |
-| Grid | 115 kV point of interconnection |
-| Land | 48.7 ha fenced, on real 1 m lidar ground |
-| Energy | 42.8 GWh/yr, 1,639 kWh/kWp, 24.4% capacity factor; PVsyst gives 1.3–5.9% less |
-| Checks | 10 automated QA/QC checks pass; worst-case DC voltage drop 2.28% |
-
-> **Conceptual only.** Equipment values come from real datasheets; the parcel has no survey, title or
-> setbacks. Every input is in [`basis.py`](basis.py), and every assumed value is marked **assumed**.
-
-## The solar designer's job, and where each part is
+## What this covers (a solar designer's tasks)
 
 | Responsibility | Where it is shown |
 |---|---|
@@ -75,25 +100,8 @@ flowchart LR
 | Preliminary electrical system modelling | Load flow and short circuit on the [single-line diagram](out/single_line_diagram.png), drafted as sheet [E-001](out/E-001_single_line.pdf) |
 | Preliminary production modelling | pvlib model in [`energy.py`](energy.py), rebuilt in [PVsyst](pvsyst/) as an independent check |
 | Design and analytical support to the project team | DC/AC [trade study](#trade-study-dcac-ratio), tracker vs fixed tilt, [one-page project sheet](out/project_sheet.pdf) |
-| Create and maintain schedules, monitor performance | Critical-path [schedule](out/schedule.png) rebuilt from the takeoff on every run; monthly [energy baseline](out/monthly_energy.png) to measure the plant against |
-| Build relationships with all stakeholders | [RFI register](docs/design_review.md#3-stakeholder-rfi-register): 12 questions to the developer, utility, vendors, geotech and civil subtrade |
-
-## Results
-
-| | |
-|---|---|
-| Plant | 20.0 MWac / 26.10 MWdc (DC/AC 1.30), 5 blocks × 4.0 MVA central inverters |
-| Strings | 25 × 580 W modules, 1,800 strings, 45,000 modules |
-| Racking | 600 single-axis trackers (1P, 75 modules), GCR 0.35, 6.51 m row pitch |
-| Annual energy | 42,773 MWh, 1,639 kWh/kWp, 24.4% AC capacity factor (PVsyst: 40,248 to 42,223 MWh) |
-| Tracker vs fixed 30° | +15.2% annual energy |
-| DC voltage drop | 2.28% worst-case circuit (0.72% string + 1.56% feeder) |
-| Load flow | 30.5 MVA export, main power transformer 93% loaded |
-| Fault current | 10.2 kA at the 115 kV POI, 6.3 kA on the 34.5 kV bus (grid strength **assumed**) |
-| Land | 48.7 ha (120 acres) fenced |
-| Terrain | Ground 188.3 to 196.1 m (lidar). Steepest tracker 3.5% N-S, 6.7% E-W. Grading 1,109 m³ cut / 1,237 m³ fill, 72 of 600 trackers |
-| BESS | 9 × 5 MWh containers, 4 × 2.5 MW PCS, 4 × 2.75 MVA transformers, AC-coupled at 34.5 kV |
-| Schedule | Notice to proceed week 56, COD week 130; the main power transformer is the critical path |
+| Create and maintain schedules | Critical-path [schedule](out/schedule.png) rebuilt from the takeoff on every run; monthly [energy baseline](out/monthly_energy.png) for later comparison with metered output |
+| Stakeholder coordination | [RFI register](docs/design_review.md#3-stakeholder-rfi-register): 12 questions drafted for the developer, utility, vendors, geotech and civil subtrade |
 
 ## How the design was built, step by step
 
@@ -151,7 +159,9 @@ measured between neighbouring rows.
 - The slope limits and the ±0.25 m reveal are **assumed** until a tracker vendor confirms them
   (`basis.GRADING`). Roads, pads and drainage are not graded here.
 
-![Ground slope with the trackers that need grading](out/grading_slope_map.png)
+![Ground slope map from lidar, with the 72 trackers that need more than 10 m³ of grading in red](out/grading_slope_map.png)
+
+*Ground heights are measured (NRCan 1 m lidar); slopes and grading are computed by `grading.py`.*
 
 The run also writes `out/c102_surfaces.xml`, a LandXML file with two TIN surfaces for Civil 3D:
 existing ground (EG) and the graded trackers (FG), which differ only in those 72 corridors.
@@ -159,8 +169,15 @@ existing ground (EG) and the graded trackers (FG), which differ only in those 72
 Those surfaces are drawn as A1 sheet C-102 in Civil 3D, to the spec in
 [`docs/C-102_grading_brief.md`](docs/C-102_grading_brief.md). The site layout is an XREF of C-101,
 EG shows 0.25 m / 1.0 m contours, and a TIN volume surface between EG and FG shows cut in red and fill
-in blue. Civil 3D computes the volumes on its own, from the triangles: **816 m³ cut and 855 m³ fill,
-the same as `grading.py`** (816 / 855) for the 72 graded corridors.
+in blue. Civil 3D computes the volumes from the triangles: **816 m³ cut and 855 m³ fill, the same
+as `grading.py`** (816 / 855) for the 72 graded corridors. Both surfaces come from `grading.py`, so
+this checks the volume sums and the LandXML export, not the grading design itself.
+
+| Earthwork | Cut (m³) | Fill (m³) | Computed by |
+|---|---|---|---|
+| All 600 trackers | 1,109 | 1,237 | `grading.py` on lidar |
+| The 72 trackers over 10 m³ each | 816 | 855 | `grading.py` |
+| Same 72 corridors, TIN volume surface | 816 | 855 | Civil 3D, from the LandXML surfaces |
 
 ![Sheet C-102 conceptual grading plan](out/C-102_grading.png)
 
@@ -172,7 +189,7 @@ Close-up: cut (red) and fill (blue) along graded trackers, and the volume table.
 ### 6. DC voltage drop
 String and feeder lengths come from the layout, not a guess. The worst-case circuit drops 0.72%
 over 71 m of 10 AWG Cu string wire and 1.56% over 187 m of 500 kcmil Al feeder: 2.28% total,
-under the 3% limit.
+under the 3% limit ([worked calc](docs/calculations.md#2-dc-voltage-drop-worst-case-circuit)).
 
 ### 7. Electrical studies (the ETAP scope)
 A concept single-line diagram is usually run through two studies in ETAP: load flow and short
@@ -185,6 +202,7 @@ and ETAP was not used.
 - **Short circuit (red):** 3-phase fault current by the MVA method: 10.2 kA at the 115 kV POI,
   6.3 kA on the 34.5 kV bus (checked against 25 kA switchgear) and 59 kA at each 0.6 kV inverter bus.
   Inverters feed only about 1.2× rated current into a fault, so the grid sets most of it.
+- **Worked by hand:** [docs/calculations.md](docs/calculations.md#4-load-flow-at-full-export) shows every step.
 - **Assumed inputs:** the utility fault level (2,000 MVA) and transformer impedances are typical
   values in `basis.GRID`, to be replaced by the utility's numbers and transformer test reports.
 - **What ETAP would add:** X/R ratios and asymmetrical current, bus voltages and losses, MV cable
@@ -230,8 +248,8 @@ Chart: [`pvsyst/compare.py`](pvsyst/compare.py).
 - **Why the monofacial runs differ.** Annual sunlight is almost the same (GHI 1,425 vs 1,409 kWh/m²,
   1.1% apart). The split is not: diffuse light is 36% of GHI in PVGIS and 45% in Meteonorm. More
   direct beam means more for a tracker to follow, so plane-of-array irradiance is 1,965 vs
-  1,848 kWh/m² (+6.3%), about the whole gap. pvlib here uses the Hay-Davies sky model and PVsyst
-  uses Perez; that difference was not separated out.
+  1,848 kWh/m² (+6.3%), about the whole gap. pvlib here (the PVWatts model chain) and PVsyst
+  both use the Perez sky model, so the gap is not a choice of transposition model.
 - **Bifacial gain.** The rear side adds 4.9% (VC1 vs VC0). This rests on PVsyst defaults, all
   **assumed**: ground albedo 0.20 all year, axis height 2.1 m, rear mismatch 10%, rear structure
   shading 5%. Snow cover in winter raises albedo, so the real gain is likely higher.
@@ -323,27 +341,34 @@ BESS feeder, MPT and the 115 kV line. Cable routes follow the roads; the line ro
 | 1.40 | 45,277 | 1,614 | 2.8% | 52.6 |
 | 1.50 | 47,449 | 1,581 | 4.8% | 55.7 |
 
-More DC adds energy but clips more of it and needs more land. 1.30 sits in the usual 1.20–1.40
-range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
+![DC/AC trade study: annual energy rises and specific yield falls as DC/AC grows, with clipping from 0.1% to 4.8%](out/dcac_tradeoff.png)
+
+Modelled by [`trade_study.py`](trade_study.py) on the pinned weather file
+([`out/dcac_sweep.csv`](out/dcac_sweep.csv)). More DC adds energy but clips more of it and needs
+more land. 1.30 sits in the usual 1.20–1.40 range.
+
+### Ground coverage ratio (GCR)
+
+| GCR | MWh/yr | kWh/kWp | Fenced ha |
+|---|---|---|---|
+| 0.30 | 43,372 | 1,662 | 56.4 |
+| **0.35** | **42,773** | **1,639** | **48.7** |
+| 0.45 | 41,443 | 1,588 | 38.4 |
+
+Same model, DC/AC held at 1.30 ([`out/gcr_sweep.csv`](out/gcr_sweep.csv)). Tighter rows lose energy to
+backtracking but save land. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 
 ## What I learned
 
 - **Temperature sets string length.** Module voltage rises in the cold, so the coldest morning
   sets the maximum string length and the hottest afternoon sets the minimum. With these parts
   only one length works.
-- **Overbuilding DC is a trade, not a mistake.** At DC/AC 1.30 the inverters clip 1.3% of the
-  energy, but the plant makes much more in the mornings and evenings.
 - **The weather file matters as much as the model.** Two weather sources with almost the same
   annual sunlight gave 5.9% different energy, because trackers depend on the direct/diffuse split.
-- **A drawing is a deliverable, not a picture.** Layers, a title block, a scaled viewport,
-  dimensions and a page setup are what make a layout something another person can plot and check.
 - **At a solar plant the grid sets the fault current.** Inverters add only about 1.2× rated current.
   Hand calcs give the magnitudes; ETAP is needed for X/R, bus voltages and arc flash.
-- **Usable is not nameplate.** 40 MWh usable at 90% needs 45 MWh of containers.
 - **Long-lead equipment drives the schedule.** With a two-year transformer lead time, the build
   itself isn't the critical path. The transformer order is.
-- **QA/QC works best when it can fail.** Writing the checks into the run means a bad change stops
-  the package instead of slipping through.
 - **Label what is assumed.** Every number here is either from a datasheet, calculated, or marked
   as assumed.
 
@@ -359,7 +384,8 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 - Rectangular site with a generic yard. A real parcel needs setbacks, wetlands and drainage
   design. Grading covers the trackers only, with assumed vendor slope limits.
 - The weather file and PVsyst runs are for the first placeholder point, about 9 km southwest of the
-  parcel. That is inside one PVGIS ERA5 cell (about 30 km), so the energy doesn't change.
+  parcel. PVGIS picks different typical months at the two points: fresh downloads on 2026-11-30
+  gave 43,160 MWh there and 43,537 MWh at the parcel, 0.9% apart (computed).
 - AC studies are hand calcs: magnitudes only (no X/R ratio, no MV cable impedance, no bus
   voltages), on an assumed grid fault level. Next: confirm the POI fault level with the utility,
   then run load flow, short circuit and arc flash (IEEE 1584) in ETAP. MV conductor ampacity
@@ -377,14 +403,28 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 | PV module | Canadian Solar CS6W-580TB-AG (TOPBiHiKu6), datasheet V2.1, Apr 2025 |
 | Inverter | SMA Sunny Central SC 4000 UP-US, datasheet SCXXXXUP-US-DS-en-27 |
 | Design temperatures | ASHRAE 2017 Fundamentals, Hamilton Intl (WMO 712630): 50-year low −30.6 °C, mean extreme low −21.7 °C. Both give 25 modules per string |
-| Weather (energy model) | PVGIS typical meteorological year (ERA5) |
+| Weather (energy model) | PVGIS typical meteorological year (ERA5), pinned in [`out/tmy.csv`](out/tmy.csv) |
 | Weather (PVsyst cross-check) | Meteonorm 9.0 synthetic hourly year, generated in PVsyst 8.1.8 |
 | Terrain | Natural Resources Canada, CanElevation HRDEM mosaic, 1 m lidar DTM (CGVD2013 heights). Contains information licensed under the Open Government Licence – Canada |
 
+## Repository layout
+
+| Path | What it holds |
+|---|---|
+| [`basis.py`](basis.py) | Every design input, with its source or an **assumed** tag |
+| [`main.py`](main.py) | Runs the whole package and the 10 QA checks, writes `out/` |
+| [`electrical.py`](electrical.py), [`energy.py`](energy.py), [`layout.py`](layout.py), [`grading.py`](grading.py), [`schedule.py`](schedule.py) | Sizing and AC studies, pvlib energy model, layout and DXF, lidar grading, critical-path schedule |
+| [`trade_study.py`](trade_study.py) | DC/AC and GCR sweeps |
+| [`test_design.py`](test_design.py), [`test_calcs.py`](test_calcs.py) | Tests: headline numbers, QA checks, and the hand calcs |
+| [`out/`](out/) | Generated outputs (CSV, PNG, PDF, DXF) plus the hand-drafted DWG sheets |
+| [`pvsyst/`](pvsyst/) | PVsyst reports, monthly exports and the comparison script |
+| [`docs/`](docs/) | [Worked calcs](docs/calculations.md), [design review](docs/design_review.md), drafting briefs for [E-001](docs/E-001_drafting_brief.md) and [C-102](docs/C-102_grading_brief.md) |
+| [`GUIDE.md`](GUIDE.md) | Learning guide: the same design taught step by step |
+
 ## Run it (Windows)
 
-1. Install Python 3.11 or newer, then open PowerShell in this folder.
-2. Create a virtual environment and install the three packages:
+1. Install Python 3.12 or newer (the pinned numpy needs it; CI runs 3.13), then open PowerShell in this folder.
+2. Create a virtual environment and install the packages:
    ```powershell
    python -m venv .venv
    .venv\Scripts\python -m pip install -r requirements.txt
@@ -397,16 +437,38 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
    ```powershell
    .venv\Scripts\python pvsyst\compare.py
    ```
-5. Optional: re-render the five views (needs Blender 5.3; set the `BLENDER` environment variable if it is not at the default install path;
+5. Optional: rerun the DC/AC and GCR trade studies:
+   ```powershell
+   .venv\Scripts\python trade_study.py
+   ```
+6. Optional: run the tests (annual energy vs the 42,773 MWh headline, plant counts, all 10 QA
+   checks, and the hand calcs in [docs/calculations.md](docs/calculations.md)). GitHub Actions runs
+   `main.py` and these tests on every push, and fails if the committed text outputs are out of date
+   ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+   ```powershell
+   .venv\Scripts\python -m unittest discover -v
+   ```
+7. Optional: re-render the seven views (needs Blender 5.3; set the `BLENDER` environment variable if it is not at the default install path;
    about 5 minutes on an RTX 2070, `--draft` for a quick half-size pass):
    ```powershell
    .venv\Scripts\python render.py
    ```
 
-The first run downloads typical-year weather from PVGIS and the lidar terrain from NRCan, and
-caches them in `out/tmy.csv` and `out/dtm.tif`. To use your own parcel, change `SITE` in `basis.py`
-and delete both files. `.venv\Scripts\python grading.py` runs the grading self-checks on synthetic
-ground. Open `out/site_layout.dxf`
-in AutoCAD or Civil 3D and click the **C-101 SITE PLAN** layout tab to see the sheet. Sheet E-001 is
-**out/E-001_single_line.dwg** (layout tab **E-001 SINGLE-LINE**); it is drawn by hand, so `main.py` does not rewrite it. Sheet C-102 is **out/C-102_grading.dwg** (layout tab
-**C-102 GRADING PLAN**), also drawn by hand from `out/c102_surfaces.xml`.
+The weather file `out/tmy.csv` is committed, so the energy numbers reproduce offline. It is the
+PVGIS typical year (ERA5) I downloaded when I built the model. PVGIS has since moved to a newer
+period (2005 to 2023): a fresh download on 2026-11-30 gave about 43,537 MWh and 1,668 kWh/kWp,
+1.8% more (computed). About half of that is the newer period and half is the parcel point (see
+the limitations above). The headline stays on the pinned file.
+
+**Network access.** Only the first run needs the internet: it downloads the lidar terrain from
+NRCan and caches it in `out/dtm.tif` (about 4 MB, gitignored; the copy that reproduces the committed
+outputs has SHA-256 `82a38ee0ba1eec3063400c46b748b688064e842be5d887fbc7031acfe780e222`). After
+that everything runs offline. To use your own parcel, change `SITE` in `basis.py` and delete
+`out/tmy.csv` and `out/dtm.tif`; both are then downloaded again.
+`.venv\Scripts\python grading.py` runs the grading self-checks on synthetic ground.
+
+**Drawings.** Open `out/site_layout.dxf` in AutoCAD or Civil 3D and click the **C-101 SITE PLAN**
+layout tab to see the sheet. Sheet E-001 is **out/E-001_single_line.dwg** (layout tab
+**E-001 SINGLE-LINE**); it is drawn by hand, so `main.py` does not rewrite it. Sheet C-102 is
+**out/C-102_grading.dwg** (layout tab **C-102 GRADING PLAN**), also drawn by hand from
+`out/c102_surfaces.xml`, a LandXML file that `main.py` writes (about 11 MB, so gitignored).
