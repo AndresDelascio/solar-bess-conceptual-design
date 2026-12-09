@@ -2,7 +2,13 @@
 
 A complete concept-stage design package for a greenfield, utility-scale solar farm with battery
 storage near Cayuga, Ontario: three drawing sheets, electrical studies, an energy model checked in
-PVsyst, a quantity takeoff, a schedule and a design review. To rebuild it, see [Run it](#run-it-windows).
+PVsyst, a quantity takeoff, a schedule, a design review and seven rendered views. To rebuild it, see
+[Run it](#run-it-windows).
+
+[![R-01 aerial view of the concept plant](out/renders/R-01.jpg)](out/renders/R-01.jpg)
+*Conceptual render (Blender), not a photograph: the 600 trackers, roads and equipment as `layout.py` places them, on the
+1 m lidar ground at true scale. Every number on it is computed in the same run. More views in
+[13. Rendered views](#13-rendered-views).*
 
 ## Software and what each one produced
 
@@ -13,6 +19,7 @@ Click any sheet for the full-resolution image; the PDF links open a zoomable A1 
 | **AutoCAD 2027** | Drafted the single-line diagram: every device a block with its ratings as attributes, E- and G- discipline layers, title block, A1 plot | [<img src="out/E-001_single_line.png" width="300">](out/E-001_single_line.png)<br>**E-001** single-line · [PDF](out/E-001_single_line.pdf) · [DWG](out/E-001_single_line.dwg) |
 | **Civil 3D 2027** | C-101: opened the generated layout, dimensioned and plotted it. C-102: built existing and graded TIN surfaces from lidar, a volume surface, cut/fill bands and a volume table | [<img src="out/site_layout_sheet.png" width="300">](out/site_layout_sheet.png)<br>**C-101** site plan · [PDF](out/site_layout_sheet.pdf) · [DWG](out/site_layout.dwg)<br>[<img src="out/C-102_grading.png" width="300">](out/C-102_grading.png)<br>**C-102** grading plan · [PDF](out/C-102_grading.pdf) · [DWG](out/C-102_grading.dwg) |
 | **PVsyst 8.1** | Rebuilt the plant (same module, inverter, strings, trackers, losses) on Meteonorm weather, monofacial and bifacial runs, to check the energy estimate | [<img src="out/pvsyst_crosscheck.png" width="300">](out/pvsyst_crosscheck.png)<br>Reports: [VC0](pvsyst/VC0_report.pdf) · [VC1](pvsyst/VC1_report.pdf) · [comparison](#9-energy-cross-check-in-pvsyst) |
+| **Blender 5.3** | Scripted scene from the design data: lidar terrain, 600 trackers rotated to the computed sun angle, equipment massing; seven rendered views with numbers from the same run | [<img src="out/renders/R-02.jpg" width="300">](out/renders/R-02.jpg)<br>**R-01 to R-07** · [rendered views](#13-rendered-views) |
 | **Python** (pvlib, ezdxf) | String and plant sizing, layout DXF, energy model, load flow and short circuit, lidar grading, takeoff, schedule and 10 QA checks: one command rebuilds it all | [<img src="out/project_sheet.png" width="300">](out/project_sheet.png)<br>[Project sheet](out/project_sheet.pdf) · [takeoff](out/takeoff.csv) · [schedule](out/schedule.png) |
 
 ETAP was not used: its two concept studies are hand calcs here, with
@@ -28,6 +35,7 @@ flowchart LR
   PY -- "LandXML surfaces" --> C2["Civil 3D<br>C-102 grading plan"]
   PY -- "ratings, drafting brief" --> A["AutoCAD<br>E-001 single-line"]
   PY -- "same plant, other weather" --> PV["PVsyst<br>energy check"]
+  PY -- "terrain, trackers, sun angle" --> BL["Blender<br>R-01 to R-07 renders"]
   C2 -- "816 / 855 m³" --> Q["QA: 10 checks,<br>design review"]
   PV -- "−1.3% to −5.9%" --> Q
   PY --> Q
@@ -39,6 +47,7 @@ flowchart LR
 | Python → Civil 3D, C-102 | Civil 3D's TIN volumes (816 m³ cut / 855 m³ fill) match `grading.py` exactly |
 | Python → AutoCAD, E-001 | Every rating on the sheet matches the [drafting brief](docs/E-001_drafting_brief.md), which takes them from `basis.py` |
 | Python ↔ PVsyst | Within 1.3–5.9%; the gap is traced to the weather file's diffuse share |
+| Python → Blender | The render stops unless it holds 600 trackers and 45,000 modules, and every panel faces the sun |
 
 ## The plant
 
@@ -271,6 +280,39 @@ lead time and crew rate is **assumed** and sits in `basis.SCHEDULE`.
 - [x] Tracker ground slope within the north-south and east-west limits (lidar)
 - [x] Specific yield within a plausible range for southern Ontario
 
+### 13. Rendered views
+
+`render.py` writes the design into a scene file and runs Blender headless (`render_blender.py`).
+Each tracker is rotated to the angle pvlib computes for the stated time, with backtracking. Labels
+are drawn after the render from points Blender projects into each image, so a label stays on its
+equipment. Tags: **[C]** computed by this repo, **[M]** measured (lidar), **[I]** design input,
+**[A]** assumed for the render only. Equipment shapes are illustrative massing, not vendor models.
+
+**R-02 Rendered plan:** per-block tracker count, MWdc and earthwork on 1 m lidar contours.
+
+[![R-02 rendered plan](out/renders/R-02.jpg)](out/renders/R-02.jpg)
+
+**R-03 Block road:** 1P tracker rows, row pitch and the inverter skid at eye level.
+
+[![R-03 block road](out/renders/R-03.jpg)](out/renders/R-03.jpg)
+
+**R-04 BESS yard and POI substation:** container count, PCS, MPT loading and POI fault level.
+
+[![R-04 BESS and substation](out/renders/R-04.jpg)](out/renders/R-04.jpg)
+
+**R-05 Tracking on 21 June:** the same rows at four times, with backtracking flagged at low sun.
+
+[![R-05 tracking sequence](out/renders/R-05.jpg)](out/renders/R-05.jpg)
+
+**R-06 Power path:** one string to the grid in seven steps: string, combiner, inverter skid, 34.5 kV collection,
+BESS feeder, MPT and the 115 kV line. Cable routes follow the roads; the line route past the fence is illustrative.
+
+[![R-06 power path](out/renders/R-06.jpg)](out/renders/R-06.jpg)
+
+**R-07 Simplified power path:** the same seven steps as a small diagram: one of each piece of equipment in a row, not to scale, with the plant's own numbers. For readers new to solar.
+
+[![R-07 simplified power path](out/renders/R-07.jpg)](out/renders/R-07.jpg)
+
 ## Trade study: DC/AC ratio
 
 | DC/AC | MWh/yr | kWh/kWp | Clipping | Fenced ha |
@@ -354,6 +396,11 @@ range. The other scenarios are in the learning guide, [GUIDE.md](GUIDE.md).
 4. Optional: redraw the PVsyst cross-check chart:
    ```powershell
    .venv\Scripts\python pvsyst\compare.py
+   ```
+5. Optional: re-render the five views (needs Blender 5.3; set the `BLENDER` environment variable if it is not at the default install path;
+   about 5 minutes on an RTX 2070, `--draft` for a quick half-size pass):
+   ```powershell
+   .venv\Scripts\python render.py
    ```
 
 The first run downloads typical-year weather from PVGIS and the lidar terrain from NRCan, and

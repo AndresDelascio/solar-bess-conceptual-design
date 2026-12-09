@@ -103,7 +103,7 @@ def trackers(lay, g):
         row = int((y - b.SETBACK) // (lay["block_h"] + b.BLOCK_GAP))
         out.append(dict(block=row * b.GRID_COLS + col + 1, ns_pct=100 * ns, ew_pct=100 * ew,
                         cut_m3=gr["corridor_m"] * exc.clip(0).sum(), fill_m3=gr["corridor_m"] * (-exc).clip(0).sum(),
-                        xc=xc, ys=ys, exc=exc))
+                        xc=xc, ys=ys, exc=exc, tube=tube, tube_z0=np.mean(z - tube * ys)))  # tube line z = tube*y + tube_z0
     return out
 
 

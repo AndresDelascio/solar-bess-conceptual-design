@@ -8,3 +8,7 @@ out/tmy.csv
 *.bak
 out/dtm.tif
 out/c102_surfaces.xml
+# Render scratch (scene.json, terrain.npy, raw frames); render.py rebuilds it
+out/render_work/
+*.blend
+*.blend1
