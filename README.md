@@ -1,18 +1,30 @@
 # Conceptual Design: 20 MWac Solar + 10 MW / 40 MWh BESS, Southern Ontario
 
-A concept-stage design package (desk study) for a greenfield, utility-scale solar farm with
-battery storage near Cayuga, Ontario: three drawing sheets, electrical studies, an energy model
-checked in PVsyst, a quantity takeoff, a schedule, a design review and seven
-rendered views ([13](#13-rendered-views)). The ground is real 1 m
-lidar, but the parcel is not surveyed and the grid and schedule inputs are assumed ([Limits](#limits)).
+[![R-01 aerial render: 600 trackers in five blocks on the lidar ground, with the BESS yard and POI substation labelled](out/renders/R-01.jpg)](out/renders/R-01.jpg)
+
+*R-01, rendered in Blender from the design data, not a photograph. Tags on the labels: [C] computed, [M] measured (lidar), [I] design input, [A] assumed for the render only.*
+
+A personal concept study (desk study) by Andres Delascio, Mechanical Engineering Graduate: a
+greenfield, utility-scale solar farm with battery storage near Cayuga, Ontario. It holds three
+drawing sheets, electrical studies, an energy model checked in PVsyst, a quantity takeoff, a
+schedule, a design review and seven rendered views ([13](#13-rendered-views)). The ground is real
+1 m lidar, but the parcel is not surveyed, the grid and schedule inputs are assumed, and nobody
+else has reviewed the design ([Limits](#limits)).
 
 Modelled annual energy is **40.2 to 42.8 GWh/yr** (1,542 to 1,639 kWh/kWp): PVsyst on Meteonorm
 weather at the low end, pvlib on PVGIS weather at the high end. `python main.py` rebuilds every
 Python output and fails if any of the 10 QA checks fails ([Run it](#run-it-windows)).
 
-![Project sheet: site layout of five tracker blocks with the substation and BESS yard, key figures, single-line diagram, monthly energy and a loss waterfall](out/project_sheet.png)
+<!-- PROJECT VIDEO PLACEHOLDER: embed the finished 85 s walkthrough here once it is uploaded
+     (GitHub Release asset, unlisted YouTube or the LinkedIn post). Pattern:
+     [![Watch the 85 s walkthrough](out/renders/R-01.jpg)](VIDEO_URL)
+     Keep the music credit with any link to it: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0. -->
 
-*One-page project sheet written by `main.py` ([PDF](out/project_sheet.pdf)). Energy figures on it are modelled, not measured.*
+![Power path from panel to grid in seven steps on the R-07 render: strings of 25 modules, inverter skids, 34.5 kV collection, the battery on the same bus, the 33 MVA main transformer and the 115 kV line](docs/media/power-path.gif)
+
+*How the power gets out, panel to grid (from the project video, on render R-07; simplified, not to
+scale). The last caption is the string-length limit: 25 modules reach 1,486 V on the coldest
+morning, 26 would reach 1,546 V, over the 1,500 V limit ([worked calc](docs/calculations.md#1-string-length-cold-voc-hot-vmp)).*
 
 ## Results
 
@@ -36,6 +48,10 @@ Python output and fails if any of the 10 QA checks fails ([Run it](#run-it-windo
 
 The electrical numbers are worked by hand in [docs/calculations.md](docs/calculations.md), and
 [`test_calcs.py`](test_calcs.py) repeats each one and checks the code against it.
+
+![Project sheet: site layout of five tracker blocks with the substation and BESS yard, key figures, single-line diagram, monthly energy and a loss waterfall](out/project_sheet.png)
+
+*The same results on one page: the project sheet written by `main.py` ([PDF](out/project_sheet.pdf)). Energy figures on it are modelled, not measured.*
 
 ## Limits
 
@@ -63,23 +79,23 @@ ETAP was not used: its two concept studies are hand calcs here, with
 ### How the tools connect, and how each handoff is checked
 
 ```mermaid
-flowchart LR
+flowchart TD
   B["basis.py<br>datasheets + assumptions"] --> PY["Python<br>sizing, layout, energy,<br>AC studies, grading"]
   D["NRCan 1 m lidar"] --> PY
-  PY -- "DXF layout" --> C1["Civil 3D<br>C-101 site plan"]
-  PY -- "LandXML surfaces" --> C2["Civil 3D<br>C-102 grading plan"]
-  PY -- "ratings, drafting brief" --> A["AutoCAD<br>E-001 single-line"]
-  PY -- "same plant, other weather" --> PV["PVsyst<br>energy check"]
-  PY -- "terrain, trackers, sun angle" --> BL["Blender<br>R-01 to R-07 renders"]
-  C2 -- "volumes match:<br>816 / 855 m³" --> Q["QA: 10 checks,<br>design review"]
-  PV -- "independent check:<br>1.3–5.9% lower" --> Q
+  PY -- "DXF" --> C1["Civil 3D<br>C-101 site plan"]
+  PY -- "LandXML" --> C2["Civil 3D<br>C-102 grading plan"]
+  PY -- "ratings" --> A["AutoCAD<br>E-001 single-line"]
+  PY -- "same plant" --> PV["PVsyst<br>energy check"]
+  PY -- "design data" --> BL["Blender<br>R-01 to R-07"]
+  C2 -- "816 / 855 m³" --> Q["QA: 10 checks,<br>design review"]
+  PV -- "1.3–5.9% lower" --> Q
   PY --> Q
 ```
 
 | Handoff | Check |
 |---|---|
 | Python → Civil 3D, C-101 | 600 trackers drawn = 600 sized (QA check 6) |
-| Python → Civil 3D, C-102 | Civil 3D's TIN volumes (816 m³ cut / 855 m³ fill) match `grading.py` exactly |
+| Python → Civil 3D, C-102 | Civil 3D's TIN volumes (816 m³ cut / 855 m³ fill) equal `grading.py`'s; the [brief](docs/C-102_grading_brief.md) allowed 2% |
 | Python → AutoCAD, E-001 | Every rating on the sheet matches the [drafting brief](docs/E-001_drafting_brief.md), which takes them from `basis.py` |
 | Python ↔ PVsyst | Within 1.3–5.9%; the gap is traced to the weather file's diffuse share |
 | Python → Blender | The render stops unless it holds 600 trackers and 45,000 modules, and every panel faces the sun |
@@ -87,21 +103,6 @@ flowchart LR
 The first three are consistency checks: they show each tool received the same numbers, not that
 the numbers are right. The PVsyst rebuild, on other software and other weather, is the only
 independent check of a result.
-
-## What this covers (a solar designer's tasks)
-
-| Responsibility | Where it is shown |
-|---|---|
-| Create conceptual greenfield solar and BESS facilities | Site plan [C-101](out/site_layout_sheet.pdf), layout code [`layout.py`](layout.py), sizing in [`electrical.py`](electrical.py) |
-| Review codes, regulations and developer specifications | [Developer spec compliance matrix](docs/design_review.md#1-developer-spec-compliance-matrix): 13 requirements, 2 exceptions found |
-| Complete calculations and electrical analysis | String sizing at −30.6 °C / 70 °C, DC voltage drop, BESS sizing in [`electrical.py`](electrical.py) |
-| Prepare quantity takeoffs | [`takeoff.csv`](out/takeoff.csv): 16 items, each traced to a calculation or the layout |
-| Package QA/QC and quality checklists | 10 automated checks in [`main.py`](main.py) plus a [manual package checklist](docs/design_review.md#2-package-qa-checklist) |
-| Preliminary electrical system modelling | Load flow and short circuit on the [single-line diagram](out/single_line_diagram.png), drafted as sheet [E-001](out/E-001_single_line.pdf) |
-| Preliminary production modelling | pvlib model in [`energy.py`](energy.py), rebuilt in [PVsyst](pvsyst/) as an independent check |
-| Design and analytical support to the project team | DC/AC [trade study](#trade-study-dcac-ratio), tracker vs fixed tilt, [one-page project sheet](out/project_sheet.pdf) |
-| Create and maintain schedules | Critical-path [schedule](out/schedule.png) rebuilt from the takeoff on every run; monthly [energy baseline](out/monthly_energy.png) for later comparison with metered output |
-| Stakeholder coordination | [RFI register](docs/design_review.md#3-stakeholder-rfi-register): 12 questions drafted for the developer, utility, vendors, geotech and civil subtrade |
 
 ## How the design was built, step by step
 
@@ -172,6 +173,12 @@ EG shows 0.25 m / 1.0 m contours, and a TIN volume surface between EG and FG sho
 in blue. Civil 3D computes the volumes from the triangles: **816 m³ cut and 855 m³ fill, the same
 as `grading.py`** (816 / 855) for the 72 graded corridors. Both surfaces come from `grading.py`, so
 this checks the volume sums and the LandXML export, not the grading design itself.
+
+![C-102 in Civil 3D, then the cut and fill corridors with the volumes: Civil 3D TIN 816 / 855 m³, grading.py 816 / 855 m³](docs/media/civil3d-volumes.gif)
+
+*From the project video: the C-102 drawing open in Civil 3D (trial), then a zoom on the cut (red)
+and fill (blue) corridors. The number cards were drawn for the video from the figures in this
+section; they are not a Civil 3D screenshot.*
 
 | Earthwork | Cut (m³) | Fill (m³) | Computed by |
 |---|---|---|---|
@@ -287,6 +294,10 @@ lead time and crew rate is **assumed** and sits in `basis.SCHEDULE`.
 
 ### 12. QA/QC (automated; the run fails if any check fails)
 
+![main.py output in the terminal: the summary, then ten PASS lines for the QA/QC checks](docs/media/qa-checks.gif)
+
+*From the project video: the end of a `python main.py` run, with the ten checks below passing.*
+
 - [x] Cold Voc string ≤ 1,500 V system maximum
 - [x] Hot Vmp string ≥ inverter MPPT minimum
 - [x] Cold Vmp string ≤ inverter MPPT maximum
@@ -305,6 +316,8 @@ Each tracker is rotated to the angle pvlib computes for the stated time, with ba
 are drawn after the render from points Blender projects into each image, so a label stays on its
 equipment. Tags: **[C]** computed by this repo, **[M]** measured (lidar), **[I]** design input,
 **[A]** assumed for the render only. Equipment shapes are illustrative massing, not vendor models.
+
+**R-01 Aerial view from the southwest:** the whole plant with its fence, block, BESS and substation labels. It is the image at the top of this page.
 
 **R-02 Rendered plan:** per-block tracker count, MWdc and earthwork on 1 m lidar contours.
 
@@ -396,6 +409,21 @@ backtracking but save land. The other scenarios are in the learning guide, [GUID
 - Code reference to confirm against the current edition: CSA C22.1 (Canadian Electrical Code)
   Section 64, as adopted by the Ontario Electrical Safety Code.
 
+## What this covers (a solar designer's tasks)
+
+| Responsibility | Where it is shown |
+|---|---|
+| Create conceptual greenfield solar and BESS facilities | Site plan [C-101](out/site_layout_sheet.pdf), layout code [`layout.py`](layout.py), sizing in [`electrical.py`](electrical.py) |
+| Review codes, regulations and developer specifications | [Developer spec compliance matrix](docs/design_review.md#1-developer-spec-compliance-matrix): 13 requirements, 2 exceptions found |
+| Complete calculations and electrical analysis | String sizing at −30.6 °C / 70 °C, DC voltage drop, BESS sizing in [`electrical.py`](electrical.py) |
+| Prepare quantity takeoffs | [`takeoff.csv`](out/takeoff.csv): 16 items, each traced to a calculation or the layout |
+| Package QA/QC and quality checklists | 10 automated checks in [`main.py`](main.py) plus a [manual package checklist](docs/design_review.md#2-package-qa-checklist) |
+| Preliminary electrical system modelling | Load flow and short circuit on the [single-line diagram](out/single_line_diagram.png), drafted as sheet [E-001](out/E-001_single_line.pdf) |
+| Preliminary production modelling | pvlib model in [`energy.py`](energy.py), rebuilt in [PVsyst](pvsyst/) as an independent check |
+| Design and analytical support to the project team | DC/AC [trade study](#trade-study-dcac-ratio), tracker vs fixed tilt, [one-page project sheet](out/project_sheet.pdf) |
+| Create and maintain schedules | Critical-path [schedule](out/schedule.png) rebuilt from the takeoff on every run; monthly [energy baseline](out/monthly_energy.png) for later comparison with metered output |
+| Stakeholder coordination | [RFI register](docs/design_review.md#3-stakeholder-rfi-register): 12 questions drafted for the developer, utility, vendors, geotech and civil subtrade |
+
 ## Data sources
 
 | Input | Source |
@@ -420,6 +448,7 @@ backtracking but save land. The other scenarios are in the learning guide, [GUID
 | [`pvsyst/`](pvsyst/) | PVsyst reports, monthly exports and the comparison script |
 | [`docs/`](docs/) | [Worked calcs](docs/calculations.md), [design review](docs/design_review.md), drafting briefs for [E-001](docs/E-001_drafting_brief.md) and [C-102](docs/C-102_grading_brief.md) |
 | [`GUIDE.md`](GUIDE.md) | Learning guide: the same design taught step by step |
+| [`docs/media/`](docs/media/) | Short silent loops cut from the 85 s project video, used on this page |
 
 ## Run it (Windows)
 
@@ -441,7 +470,7 @@ backtracking but save land. The other scenarios are in the learning guide, [GUID
    ```powershell
    .venv\Scripts\python trade_study.py
    ```
-6. Optional: run the tests (annual energy vs the 42,773 MWh headline, plant counts, all 10 QA
+6. Optional: run the 12 tests (annual energy vs the 42,773 MWh headline, plant counts, all 10 QA
    checks, and the hand calcs in [docs/calculations.md](docs/calculations.md)). GitHub Actions runs
    `main.py` and these tests on every push, and fails if the committed text outputs are out of date
    ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):

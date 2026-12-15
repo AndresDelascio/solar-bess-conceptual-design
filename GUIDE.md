@@ -50,9 +50,12 @@ basis.py       every input (the only file you normally edit)
 electrical.py  string sizing, plant sizing, voltage drop, BESS, AC studies, string chart, single-line diagram
 layout.py      site layout -> DXF for AutoCAD (with the A1 sheet C-101) + PNG
 energy.py      weather, pvlib simulation, energy charts
+grading.py     lidar ground under the layout, tracker slope checks, cut/fill, LandXML for C-102
 schedule.py    critical-path schedule, design to COD
 main.py        runs everything, takeoff, QA/QC checks, summary sheet
 trade_study.py DC/AC and GCR sweeps behind the trade-study tables
+render.py      Blender renders R-01 to R-07 (render_blender.py runs inside Blender)
+test_*.py      tests: headline numbers, QA checks and the hand calcs
 out/           all results (regenerated each run)
 ```
 
