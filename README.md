@@ -15,10 +15,9 @@ Modelled annual energy is **40.2 to 42.8 GWh/yr** (1,542 to 1,639 kWh/kWp): PVsy
 weather at the low end, pvlib on PVGIS weather at the high end. `python main.py` rebuilds every
 Python output and fails if any of the 10 QA checks fails ([Run it](#run-it-windows)).
 
-<!-- PROJECT VIDEO PLACEHOLDER: embed the finished 85 s walkthrough here once it is uploaded
-     (GitHub Release asset, unlisted YouTube or the LinkedIn post). Pattern:
-     [![Watch the 85 s walkthrough](out/renders/R-01.jpg)](VIDEO_URL)
-     Keep the music credit with any link to it: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0. -->
+**Project video (88 s walkthrough, with sound).** Music: "Inspired" by Kevin MacLeod (incompetech.com), CC BY 4.0.
+
+https://github.com/user-attachments/assets/11f93515-313e-47a8-8675-6b8ddf02a7ad
 
 ![Power path from panel to grid in seven steps on the R-07 render: strings of 25 modules, inverter skids, 34.5 kV collection, the battery on the same bus, the 33 MVA main transformer and the 115 kV line](docs/media/power-path.gif)
 
