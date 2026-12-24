@@ -2,6 +2,7 @@
 
 Run from the repo root after main.py:  python pvsyst/compare.py  -> out/pvsyst_crosscheck.png
 PVsyst numbers are read from the tables exported from PVsyst (VC0_monthly.tsv, VC1_monthly.tsv).
+Its E_Grid column has no transformer or AC cable loss in these runs, so it compares with inverter output.
 """
 import calendar
 import sys
@@ -40,7 +41,7 @@ def main():
     ghi = pd.DataFrame({"PVGIS ERA5": py_ghi, "Meteonorm 9.0": vc0["GlobHor"].to_numpy()}, index=df.index)
 
     annual = df.sum()
-    print("Annual AC energy to grid (MWh/yr), kWh/kWp, vs Python:")
+    print("Annual AC energy at inverter terminals (MWh/yr), kWh/kWp, vs Python:")
     for k, v in annual.items():
         print(f"  {k:40s} {v:9,.0f}  {v / p['dc_kw'] * 1000:6,.0f}  {v / annual.iloc[0] - 1:+.1%}")
     print(f"Annual GHI (kWh/m2): PVGIS {ghi.iloc[:, 0].sum():,.0f}, Meteonorm {ghi.iloc[:, 1].sum():,.0f} "
@@ -48,7 +49,7 @@ def main():
 
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 7.5), height_ratios=[2, 1], sharex=True)
     df.plot.bar(ax=a1, rot=0, width=0.8, color=["#E8A33D", "#5B7DB1", "#43A047"])
-    a1.set(ylabel="AC energy to grid (MWh)",
+    a1.set(ylabel="AC energy at inverter\nterminals (MWh)",
            title="Monthly AC energy (modelled): Python (pvlib) vs PVsyst 8.1.8 trial")
     a1.legend([f"{k}: {v:,.0f} MWh/yr" for k, v in annual.items()], fontsize=8.5)   # annual totals in the legend
     ghi.plot.bar(ax=a2, rot=0, width=0.7, color=["#E8A33D", "#5B7DB1"])

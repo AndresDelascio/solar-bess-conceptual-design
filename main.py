@@ -8,6 +8,7 @@ import datetime
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 import basis as b
@@ -29,6 +30,7 @@ def main():
     vd = electrical.voltage_drop(s, lay["string_worst_m"], lay["feeder_worst_m"])
     dcac = p["dc_kw"] / p["ac_kw"]
     ground = grading.ground(OUT / "dtm.tif", lay)            # NRCan 1 m lidar, downloaded on first run
+    z_fence = grading.at(ground, *np.meshgrid(np.arange(0, lay["fence_w"]), np.arange(0, lay["fence_h"])))   # m, 1 m grid
     trk_grade = grading.trackers(lay, ground)
     grd = grading.summary(trk_grade)
     gr = b.GRADING
@@ -44,7 +46,7 @@ def main():
     tracker_gain = mwh / energy.ac_mw(fix).sum() - 1
 
     takeoff = pd.DataFrame([
-        ("PV modules, 580 W bifacial", p["modules"], "ea", f"{p['strings']} strings x {s['n']}"),
+        (f"PV modules, {b.MODULE['p_w']} W bifacial", p["modules"], "ea", f"{p['strings']} strings x {s['n']}"),
         ("Source circuits (strings)", p["strings"], "ea", f"{p['strings_per_block']} per block"),
         (f"Single-axis trackers, 1P, {b.TRACKER['strings']} strings", p["trackers"], "ea",
          f"{lay['tracker_len']:.1f} m long, {lay['pitch']:.2f} m pitch"),
@@ -57,7 +59,7 @@ def main():
         ("Main power transformer", 1, "ea", f"{b.MV_KV}/{b.POI_KV} kV, {b.MPT_MVA} MVA"),
         (f"Access roads, {b.ROAD_W:.0f} m wide", int(round(lay["road_m"], -1)), "m", "ring + spine + block roads"),
         ("Tracker grading, cut / fill", f"{grd['cut_m3']:,.0f} / {grd['fill_m3']:,.0f}", "m3",
-         f"{grd['graded']} trackers > {gr['minor_m3']} m3, from lidar (grading.py)"),
+         f"all {len(trk_grade)} trackers ({grd['graded']} need > {gr['minor_m3']} m3), from lidar (grading.py)"),
         ("Perimeter fence", int(round(lay["fence_m"], -1)), "m", "from layout"),
         ("Fenced area", round(lay["area_ha"], 1), "ha", f"{lay['area_ha'] * 2.471:.0f} acres"),
         (f"BESS containers, {b.BESS['container_mwh']:.0f} MWh", bess["containers"], "ea",
@@ -70,6 +72,12 @@ def main():
     sch.drop(columns="preds").to_csv(OUT / "schedule.csv")
 
     vd_total = vd["string"] + vd["feeder"]
+    # Not a QA check: an open item. The feeder is sized for voltage drop only until its installation method is set.
+    i_feeder, amp = vd["feeder_design_amps"], b.FEEDER_WIRE.get("ampacity_a")   # A
+    ampacity = (f"no ampacity entered for {b.FEEDER_WIRE['name']} (basis.FEEDER_WIRE)" if amp is None else
+                f"{'OPEN' if i_feeder > amp else 'OK'}. Design current {i_feeder:.0f} A {'>' if i_feeder > amp else '<='} "
+                f"{amp} A (CEC Table 4, {b.FEEDER_WIRE['name']}, 75 C, in raceway)"
+                + ("; size for ampacity before use" if i_feeder > amp else ""))
     ac = electrical.ac_studies(bess)
     export_mva = ac["export_mva"]   # PV inverters at rated MVA + BESS at 0.95 PF
     checks = {
@@ -83,7 +91,7 @@ def main():
         f"Trackers drawn in layout ({len(lay['rects']['PV-TRACKERS'])}) = trackers sized ({p['trackers']})":
             len(lay["rects"]["PV-TRACKERS"]) == p["trackers"],
         f"MPT {b.MPT_MVA} MVA >= PV + BESS export {export_mva:.1f} MVA": b.MPT_MVA >= export_mva,
-        f"34.5 kV bus fault {ac['ka_mv']:.1f} kA <= {b.GRID['mv_breaker_ka']} kA breaker rating":
+        f"{b.MV_KV} kV bus fault {ac['ka_mv']:.1f} kA <= {b.GRID['mv_breaker_ka']} kA breaker rating":
             ac["ka_mv"] <= b.GRID["mv_breaker_ka"],
         f"Tracker ground slope N-S max {grd['ns_max']:.1f}% <= {gr['ns_slope_max_pct']:g}%, "
         f"E-W max {grd['ew_max']:.1f}% <= {gr['ew_slope_max_pct']:g}% (lidar)":
@@ -111,7 +119,7 @@ def main():
         "",
         "TERRAIN AND GRADING (NRCan 1 m lidar DTM; tracker limits ASSUMED, see basis.GRADING)",
         f"  Fence SW corner at UTM 17N {ground['e0']} E, {ground['n0']} N; ground "
-        f"{ground['z'].min():.1f}-{ground['z'].max():.1f} m (CGVD2013)",
+        f"{z_fence.min():.1f}-{z_fence.max():.1f} m inside the fence (CGVD2013)",
         f"  Tracker N-S slope max {grd['ns_max']:.1f}% (95th pct {grd['ns_p95']:.1f}%), "
         f"E-W max {grd['ew_max']:.1f}% (95th pct {grd['ew_p95']:.1f}%)",
         f"  Grading to +/-{gr['reveal_tol_m']} m pile reveal: cut {grd['cut_m3']:,.0f} m3, fill {grd['fill_m3']:,.0f} m3; "
@@ -127,6 +135,7 @@ def main():
         f"  Feeder {vd['feeder']:.2f}% over {lay['feeder_worst_m']:.0f} m ({b.FEEDER_WIRE['name']}), "
         f"ampacity design current {vd['feeder_design_amps']:.0f} A (125% Isc)",
         f"  Total  {vd_total:.2f}%",
+        f"  DC feeder ampacity: {ampacity}",
         "",
         "AC STUDIES (hand calcs; grid strength and transformer impedances ASSUMED, see basis.GRID)",
         f"  Load flow, full export: {ac['export_mva']:.1f} MVA, MPT loading {ac['mpt_loading']:.0%}, "
@@ -137,8 +146,10 @@ def main():
         f"{b.INVERTER['v_ac_kv']} kV block bus {ac['ka_lv']:.0f} kA",
         "",
         "ENERGY (typical year, PVGIS TMY)",
-        "  Note: PVGIS uses ERA5 reanalysis in North America, which reads high vs satellite data.",
-        "        Treat as optimistic; cross-check with NSRDB or Meteonorm (PVsyst) before quoting.",
+        "  Note: this is the high end. PVGIS uses ERA5 reanalysis in North America, which reads high.",
+        # PVsyst variant VC0, pvsyst/VC0_monthly.tsv
+        "        PVsyst on Meteonorm weather gave 40,248 MWh for the base design, 5.9% under this model's 42,773. NSRDB not checked.",
+        "        Year 1 output at the inverter terminals, before degradation and losses to the grid connection.",
         f"  Annual AC energy   {mwh:,.0f} MWh",
         f"  Specific yield     {spec_yield:,.0f} kWh/kWp",
         f"  Capacity factor    {mwh / (p['ac_kw'] / 1000 * 8760):.1%} (AC)",

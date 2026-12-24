@@ -318,22 +318,23 @@ def views(d, scene):
     sg = (sx + 12, sy + 18)                                            # 34.5 kV switchgear
     pcs = np.array(R["BESS"][bess["containers"]:])
     gx = sx + 30                                                       # dead-end / line centreline, m
+    rx = lay["fence_w"] - b.SETBACK / 2                                # east ring road centreline, m
     paths = [([pt(tx, ty1, 2.3), pt(tx, ty0, 2.3), pt(cb[0] + 1, cb[1] + 0.6, 1)], "#f28e2b", 4),
              ([pt(cb[0] + 1, road4, 0.3), pt(sk4[0], road4, 0.3)], "#f28e2b", 6),
-             ([pt(sk4[0] + 6, road4, 0.3), pt(813.5, road4, 0.3), pt(813.5, sg[1], 0.3), pt(*sg, 0.3)], "#2f7fd8", 6),
+             ([pt(sk4[0] + 6, road4, 0.3), pt(rx, road4, 0.3), pt(rx, sg[1], 0.3), pt(*sg, 0.3)], "#2f7fd8", 6),
              ([pt(*bess_c, 1.5), pt(bess_c[0], pcs[0, 1] + 1.2, 1.3), pt(pcs[:, 0].max() + 6, pcs[0, 1] + 1.2, 0.3),
                pt(*sg, 0.3)], "#3aa35b", 6),
              ([pt(*sg, 0.3), pt(sx + 29.5, sy + 20.5, 4.5)], "#2f7fd8", 6),
              ([pt(sx + 29.5, sy + 20.5, 4.5), pt(gx, sy + 38, 13.5)] + [pt(gx, yp, 15.3) for yp in LINE_POLES_Y]
-              + [pt(gx, 760, 16)], "#c0392b", 6)]
+              + [[gx, 760, zg(gx, min(760, g["y0"])) + 16]], "#c0392b", 6)]   # ground past the lidar tile = tile edge
     vd = electrical.voltage_drop(s, lay["string_worst_m"], lay["feeder_worst_m"])
-    n_cb = p["strings_per_block"] // b.STRINGS_PER_COMBINER
+    n_cb = math.ceil(p["strings_per_block"] / b.STRINGS_PER_COMBINER)
     out.append(dict(base, id="R-06", res=[2400, 1350], cam=dict(loc=pt(560, 40, 230), target=pt(690, 430, 0), lens=30),
                     paths=paths,
-                    labels=[(pt(tx, (ty0 + ty1) / 2, 2.3), f"1  String: {s['n']} x {b.MODULE['p_w']} W, cold Voc {s['voc_cold']:.0f} V < 1500 V", "C", (-600, -300)),
+                    labels=[(pt(tx, (ty0 + ty1) / 2, 2.3), f"1  String: {s['n']} x {b.MODULE['p_w']} W, cold Voc {s['voc_cold']:.0f} V < {b.SYSTEM_VMAX} V", "C", (-600, -300)),
                             (pt(cb[0] + 1, cb[1], 1), f"2  Combiner: {b.STRINGS_PER_COMBINER} strings, {n_cb} per block; DC drop {vd['string'] + vd['feeder']:.1f}% worst case", "C", (-640, -180)),
                             (pt(sk4[0] + 3, road4, 2.8), f"3  Inverter skid {b.INVERTER['p_ac_kw']:g} kVA, {b.INVERTER['v_ac_kv'] * 1000:g} V / {b.MV_KV:g} kV", "I", (80, -170)),
-                            (pt(813.5, 420, 0.3), f"4  {b.MV_KV:g} kV collection: {b.INVERTER['blocks']} feeders x {ac['block_mva']:.1f} MVA, {ac['i_block_mv']:.0f} A", "C", (60, 120)),
+                            (pt(rx, 420, 0.3), f"4  {b.MV_KV:g} kV collection: {b.INVERTER['blocks']} feeders x {ac['block_mva']:.1f} MVA, {ac['i_block_mv']:.0f} A", "C", (60, 120)),
                             (pt(*bess_c, 3), f"5  BESS: {bess['containers']} x {b.BESS['container_mwh']:g} MWh + {bess['pcs']} x {b.BESS['pcs_mw']:g} MW PCS, {ac['bess_mva']:.1f} MVA, {ac['i_bess_mv']:.0f} A", "C", (-900, -60)),
                             (pt(sx + 29.5, sy + 20.5, 4.5), f"6  MPT {b.MPT_MVA:g} MVA {b.MV_KV:g}/{b.POI_KV:g} kV, {ac['mpt_loading']:.0%} at full export", "C", (60, 150)),
                             (pt(gx, LINE_POLES_Y[1], 15.3), f"7  {b.POI_KV:g} kV line to POI, {ac['i_mpt_hv']:.0f} A, fault {ac['ka_poi']:.1f} kA (route illustrative)", "C", (60, -120))]))
@@ -397,7 +398,7 @@ def annotate(d, vs):
                             zorder=4)
             if v.get("paths"):
                 ax.legend([Line2D([], [], color=c, lw=5) for c in ("#f28e2b", "#2f7fd8", "#3aa35b", "#c0392b")],
-                          ["DC 1500 V: strings, combiner, DC feeder", f"{b.MV_KV:g} kV AC collection and bus",
+                          [f"DC {b.SYSTEM_VMAX} V: strings, combiner, DC feeder", f"{b.MV_KV:g} kV AC collection and bus",
                            f"BESS feeder ({b.MV_KV:g} kV, AC-coupled)", f"{b.POI_KV:g} kV to the grid"],
                           loc="lower right", bbox_to_anchor=(0.995, 0.03), fontsize=12 * w / 2400 + 2, framealpha=0.9)
             for (u, vv, depth), (_, text, tag, (dx, dy)) in zip(px, v["labels"]):

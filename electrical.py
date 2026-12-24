@@ -152,7 +152,7 @@ def plot_sld(s, p, bess, ac, path):
     box(8, y, f"PV strings\n{s['n']} x {b.MODULE['p_w']} W\n{p['strings_per_block']} per block")
     box(25, y, f"DC combiners\n{b.STRINGS_PER_COMBINER} strings each\n"
                f"{math.ceil(p['strings_per_block'] / b.STRINGS_PER_COMBINER)} per block")
-    box(42, y, f"Central inverter\n{inv['p_ac_kw'] / 1000:.1f} MVA\n1500 V DC / {inv['v_ac_kv']} kV AC")
+    box(42, y, f"Central inverter\n{inv['p_ac_kw'] / 1000:.1f} MVA\n{b.SYSTEM_VMAX} V DC / {inv['v_ac_kv']} kV AC")
     xfmr(56, y, f"{inv['v_ac_kv']}/{b.MV_KV} kV\nZ {b.GRID['gsu_z_pct']:g}%")
     flow(50.9, y + 0.3, f"{ac['i_block_lv']:,.0f} A")
     fault(50.9, y + 6, f"0.6 kV bus: {ac['ka_lv']:.0f} kA", ha="center")

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import basis as b
 import electrical
+import energy
 import layout
 import schedule
 
@@ -86,6 +87,22 @@ class LayoutAndSchedule(unittest.TestCase):
         feeder = 2 * self.lay["feeder_worst_m"] / 1000 * 0.139 * 24 * i / v_stc * 100     # %, 24 strings
         self.assertEqual((round(self.lay["string_worst_m"]), round(self.lay["feeder_worst_m"])), (71, 187))
         self.assertEqual((f"{string:.2f}", f"{feeder:.2f}", f"{string + feeder:.2f}"), ("0.72", "1.56", "2.28"))
+        vd = electrical.voltage_drop(self.s, self.lay["string_worst_m"], self.lay["feeder_worst_m"])
+        self.assertAlmostEqual(vd["string"], string, places=9)
+        self.assertAlmostEqual(vd["feeder"], feeder, places=9)
+        self.assertAlmostEqual(vd["feeder_design_amps"], 1.25 * 13.93 * 24, places=9)     # A, 125% of Isc x 24 strings
+        self.assertEqual(f"{vd['feeder_design_amps']:.1f}", "417.9")
+
+    def test_layout_draws_every_tracker_when_odd(self):
+        p = dict(self.p, trackers_per_block=111, trackers=555, strings_per_block=333)     # DC/AC 1.20
+        lay = layout.build(self.s, p, self.bess)
+        self.assertEqual(len(lay["rects"]["PV-TRACKERS"]), 555)
+        # Same rows as 112 per block, less one tracker (3 strings) in the last row of each block. Wire counts + and -.
+        even = layout.build(self.s, dict(p, trackers_per_block=112, trackers=560, strings_per_block=336), self.bess)
+        x, _, w, _ = even["rects"]["PV-TRACKERS"][-1]
+        cx = even["rects"]["DC-COMBINERS"][-1][0] + 1                                  # m, combiner is 2 m wide
+        runs = [j * even["tracker_len"] / 3 + abs(x + w / 2 - cx) + b.ROAD_W / 2 for j in range(3)]     # m
+        self.assertAlmostEqual(even["string_cable_m"] - lay["string_cable_m"], 5 * 2 * sum(runs), places=6)
 
     def test_layout_numbers(self):
         self.assertEqual(f"{self.lay['area_ha']:.1f}", "48.7")    # README: 48.7 ha fenced
@@ -99,12 +116,30 @@ class LayoutAndSchedule(unittest.TestCase):
         self.assertEqual(sch.loc["Main power transformer: order to delivery", "finish_wk"], 114)
 
 
+class EnergyLosses(unittest.TestCase):
+    def test_loss_steps(self):
+        p = electrical.plant_sizing(electrical.string_sizing())
+        wx = energy.weather(ROOT / "out" / "tmy.csv")
+        r = energy.simulate(energy.tracker_mount(), p, wx)
+        vals = [v for _, v in energy.loss_steps(r, p, wx)]                                # MWh/yr
+        # GHI 1,424.9 kWh/m2 on 26,100 kWdc: kWh/m2 / (1 kW/m2 at STC) = hours at rated power
+        self.assertAlmostEqual(wx["ghi"].sum() / 1000, 1424.9, delta=0.05)
+        self.assertAlmostEqual(vals[0], 26_100 * 1424.9254 / 1000, delta=1)               # 37,191 MWh
+        # The PVWatts loss factors multiply: 2, 1, 3, 1, 2, 0.5, 1, 0.5, 0 and 1 percent
+        dc_loss = 0.98 * 0.99 * 0.97 * 0.99 * 0.98 * 0.995 * 0.99 * 0.995 * 1.00 * 0.99 - 1
+        self.assertAlmostEqual(dc_loss, -0.11405, places=5)
+        # DC power by hand: light on the cells x nameplate x temperature factor x losses
+        dc = (r.effective_irradiance / 1000 * 26_100 * (1 + b.MODULE["gamma_pmp"] * (r.cell_temperature - 25))
+              * (1 + dc_loss)).clip(lower=0)                                              # kW, hourly
+        self.assertAlmostEqual(sum(vals[:5]), dc.sum() / 1000, delta=1)                   # MWh after DC losses
+
+
 class SelfChecks(unittest.TestCase):
     def test_grading_self_checks(self):
         runpy.run_path(str(ROOT / "grading.py"), run_name="__main__")   # UTM, tracker grading, LandXML volumes
 
     def test_schedule_self_check(self):
-        runpy.run_path(str(ROOT / "schedule.py"), run_name="__main__")  # 3-activity CPM network
+        runpy.run_path(str(ROOT / "schedule.py"), run_name="__main__")  # 3-activity CPM networks
 
 
 if __name__ == "__main__":
