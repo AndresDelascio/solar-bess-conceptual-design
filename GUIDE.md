@@ -280,13 +280,14 @@ under 1 ha. Change `layout.py` so the yard is smaller and the fence shrinks. A r
 ```
 VD% = 2 × L × I × R ÷ V × 100      (×2 because current goes out and back)
 
-Feeder:  2 × 0.187 km × 323.0 A × 0.139 Ω/km ÷ 1,078 V = 1.56%
+Feeder:  2 × 0.187 km × 323.0 A × (0.139 ÷ 2) Ω/km ÷ 1,078 V = 0.78%
 String:  2 × 0.071 km ×  13.46 A × 4.07 Ω/km ÷ 1,078 V = 0.72%
-Total worst case = 2.28%  (limit 3%)
+Total worst case = 1.50%  (limit 3%)
 ```
 
 Lengths come from the layout (worst-case run), not guesses. The feeder carries 24 strings, so
-it needs a much bigger conductor than the string wire.
+it needs a much bigger conductor than the string wire: two 500 kcmil cables in parallel per pole, which
+halves the resistance.
 
 The **single-line diagram** shows the power path: strings → combiners → inverter (DC to AC, 0.6 kV) →
 skid transformer (to 34.5 kV) → collector bus → main power transformer (to 115 kV) → revenue meter →
@@ -297,15 +298,16 @@ lower current, so less cable loss.
 
 **Look at:** [out/single_line_diagram.png](out/single_line_diagram.png).
 
-**Exercise.** Change `FEEDER_WIRE` to `dict(name="350 kcmil Al", ohm_per_km=0.1985)` and run.
+**Exercise.** In `FEEDER_WIRE`, change three values: `name="350 kcmil Al"`, `ohm_per_km=0.1985` and
+`ampacity_a=250`. Run `main.py` and read the voltage drop section.
 
 <details><summary>Answer</summary>
 
-Total voltage drop becomes **2.95%**. The QA check still passes, but with only 0.05% margin:
-any longer run or hotter conductor would push it over 3%. Smaller cable is cheaper, but the energy
-lost over 30+ years costs more, so voltage drop favours 500 kcmil. Current-carrying capacity is a
-separate check, still open: one 500 kcmil per pole looks too
-small for the 418 A design current ([calculations](docs/calculations.md#2-dc-voltage-drop-worst-case-circuit)).
+Total voltage drop becomes **1.84%**, well inside the 3% limit, so the QA check still passes. The
+ampacity line does not: two 350 kcmil cables carry 2 × 250 A × 0.80 = 400 A, below the 418 A design
+current, and the run prints `TOO SMALL`. A cable has to pass both checks. Voltage drop depends on
+length; current rating does not. Here the runs are short, so current sets the size
+([calculations](docs/calculations.md#2-dc-voltage-drop-worst-case-circuit)).
 </details>
 
 <details><summary>Check yourself: where does ETAP fit in?</summary>

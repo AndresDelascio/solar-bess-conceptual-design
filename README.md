@@ -39,7 +39,7 @@ morning, 26 would reach 1,546 V, over the 1,500 V limit ([worked calc](docs/calc
 | Grid | 115 kV point of interconnection (POI) | assumed |
 | Annual energy | 42,773 MWh in year 1 at the inverter AC terminals, 1,639 kWh/kWp, 24.4% AC capacity factor. PVsyst gives 40,248 MWh like for like (monofacial) and 42,223 MWh bifacial. [Losses after the inverters](#known-limitations--next-steps), degradation and P90 are not included | modelled, high side |
 | Tracker vs fixed 30° | +15.2% annual energy | modelled |
-| DC voltage drop | 2.28% worst-case circuit (0.72% string + 1.56% feeder) | computed |
+| DC voltage drop | 1.50% worst-case circuit (0.72% string + 0.78% feeder) | computed |
 | Load flow | 30.5 MVA export, main power transformer 93% loaded | computed |
 | Fault current | 10.2 kA at the 115 kV POI, 6.3 kA on the 34.5 kV bus | computed on an assumed 2,000 MVA grid |
 | Land | 48.7 ha (120 acres) fenced | computed from the layout |
@@ -259,10 +259,10 @@ Close-up: cut (red) and fill (blue) along graded trackers, and the volume table.
 
 ### 6. DC voltage drop
 String and feeder lengths come from the layout, not a guess. The worst-case circuit drops 0.72%
-over 71 m of 10 AWG Cu string wire and 1.56% over 187 m of 500 kcmil Al feeder: 2.28% total,
-under the 3% limit ([worked calc](docs/calculations.md#2-dc-voltage-drop-worst-case-circuit)). The
-feeder passes on voltage drop only. Its current-carrying capacity is an open item and looks too low
-([Known limitations](#known-limitations--next-steps)).
+over 71 m of 10 AWG Cu string wire and 0.78% over 187 m of feeder: 1.50% total, under the 3% limit.
+Current sets the feeder size: one 500 kcmil aluminum cable per pole passed on voltage drop but was too
+small for the 418 A design current. Two per pole carry 496 A in raceway after derating
+([worked calc](docs/calculations.md#2-dc-voltage-drop-worst-case-circuit)).
 
 ### 7. Electrical studies (the ETAP scope)
 A concept single-line diagram is usually run through two studies in ETAP: load flow and short
@@ -353,7 +353,7 @@ Both weather files are for the first placeholder point, about 9 km southwest of 
 ### 10. Quantity takeoff
 [`takeoff.csv`](out/takeoff.csv) lists 16 items for estimating and procurement: 45,000 modules,
 600 trackers, 6,000 piles (10 per tracker, **assumed**), 75 combiner boxes, 5 inverter skids,
-139.3 km of string wire, 15.3 km of DC feeder, 3.4 circuit-km of 34.5 kV cable, the main power
+139.3 km of string wire, 30.7 km of DC feeder, 3.4 circuit-km of 34.5 kV cable, the main power
 transformer, 5.4 km of road, 2.8 km of fence, the BESS equipment and the tracker grading. Each line traces to a
 calculation or the layout.
 
@@ -477,11 +477,11 @@ backtracking but save land. The other scenarios are in the learning guide, [GUID
   ([IESO presentation, June 2025](https://www.ieso.ca/-/media/Files/IESO/Document-Library/engage/long-term-rfp/lt2-rfp-20250625-presentation.pdf)).
   This parcel's designation has not been checked. Next: ask the county
   ([RFI-13](docs/design_review.md#3-stakeholder-rfi-register)).
-- **The DC feeders look undersized for current.** Each combiner feeder has a design current of 418 A on
-  one 500 kcmil aluminum conductor per pole. Canadian Electrical Code Part I, Table 4 gives 310 A at
-  75 °C for three conductors in raceway at 30 °C ambient. Buried-cable tables and derating have not
-  been checked. The likely fix is two conductors per pole or a larger size, which would change the
-  takeoff, the voltage drop and E-001 ([basis](docs/calculations.md#2-dc-voltage-drop-worst-case-circuit)).
+- **The DC feeder rating is for cable in raceway.** Two 500 kcmil aluminum conductors per pole carry
+  496 A after derating, against a 418 A design current. The values come from manufacturer documents, not
+  the Canadian Electrical Code itself, and the derating factor is from its 1998 edition. Buried-cable
+  tables, shared trenches and the combiner fuse have not been checked
+  ([basis](docs/calculations.md#2-dc-voltage-drop-worst-case-circuit)).
 - **Energy stops at the inverters.** The 42,773 MWh is year 1 output at the inverter AC terminals. It
   leaves out losses in the block transformers, 34.5 kV cable and main transformer, station service,
   night losses and yearly degradation. There is no P90 estimate.

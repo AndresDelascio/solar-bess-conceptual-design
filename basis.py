@@ -64,11 +64,15 @@ STRINGS_PER_COMBINER = 24   # design choice, assumed until a combiner is selecte
 # Wire sizes are design choices. Resistances are typical conductor-table values, assumed (table not recorded).
 STRING_WIRE = dict(name="10 AWG Cu PV wire", ohm_per_km=4.07)   # DC resistance at 75 C
 FEEDER_WIRE = dict(
-    name="500 kcmil Al",     # one conductor per pole
+    name="500 kcmil Al",
+    per_pole=2,              # conductors in parallel. SMA's data sheet allows up to 2 x 800 kcmil per pole at each DC input.
     ohm_per_km=0.139,        # DC resistance at 75 C
     # Canadian Electrical Code Part I, Table 4: 75 C, 3 conductors in raceway, 30 C ambient, before derating.
     # Read from the Prysmian NUAL RWU90 data sheet, SPEC 5600A. Update it when the wire size changes.
-    ampacity_a=310,          # A
+    ampacity_a=310,          # A, one conductor
+    # Table 5C factor for 4 to 6 conductors in one raceway (2 per pole = 4), read from the Nexans Electrician's
+    # Handbook, which reprints the 1998 Code. Check it against the current edition.
+    grouping=0.80,
 )
 VD_LIMIT_PCT = 3.0   # max total DC voltage drop, worst-case circuit; assumed design limit
 

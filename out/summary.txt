@@ -21,9 +21,9 @@ TERRAIN AND GRADING (NRCan 1 m lidar DTM; tracker limits ASSUMED, see basis.GRAD
 
 DC VOLTAGE DROP (worst-case circuit, STC operating point)
   String 0.72% over 71 m (10 AWG Cu PV wire)
-  Feeder 1.56% over 187 m (500 kcmil Al), ampacity design current 418 A (125% Isc)
-  Total  2.28%
-  DC feeder ampacity: OPEN. Design current 418 A > 310 A (CEC Table 4, 500 kcmil Al, 75 C, in raceway); size for ampacity before use
+  Feeder 0.78% over 187 m (2 x 500 kcmil Al per pole), ampacity design current 418 A (125% Isc)
+  Total  1.50%
+  DC feeder ampacity: OK. Design current 418 A <= 496 A (2 x 310 A, CEC Table 4 at 75 C in raceway, x 0.80 grouping); buried-cable rating not checked
 
 AC STUDIES (hand calcs; grid strength and transformer impedances ASSUMED, see basis.GRID)
   Load flow, full export: 30.5 MVA, MPT loading 93%, 511 A at 34.5 kV, 153 A at 115 kV
@@ -49,7 +49,7 @@ Single-axis trackers, 1P, 3 strings           600        ea                     
                   DC combiner boxes            75        ea                                              24 strings max
        Inverter / MV skids, 4.0 MVA             5        ea                                                 1 per block
      String wire, 10 AWG Cu PV wire        139300         m                                        from layout, + and -
-           DC feeders, 500 kcmil Al         15330         m                                        from layout, + and -
+           DC feeders, 500 kcmil Al         30660         m                            from layout, + and -, 2 per pole
         MV collector cable, 34.5 kV          3410 circuit-m                                         radial, along roads
              Main power transformer             1        ea                                         34.5/115 kV, 33 MVA
              Access roads, 6 m wide          5370         m                                  ring + spine + block roads
@@ -68,7 +68,7 @@ QA/QC CHECKS
   [PASS] Hot Vmp string 913 V >= MPPT min 880 V
   [PASS] Cold Vmp string 1281 V <= MPPT max 1325 V
   [PASS] DC/AC ratio 1.30 within 1.20-1.40
-  [PASS] Worst-case DC voltage drop 2.28% <= 3.0%
+  [PASS] Worst-case DC voltage drop 1.50% <= 3.0%
   [PASS] Trackers drawn in layout (600) = trackers sized (600)
   [PASS] MPT 33 MVA >= PV + BESS export 30.5 MVA
   [PASS] 34.5 kV bus fault 6.3 kA <= 25 kA breaker rating

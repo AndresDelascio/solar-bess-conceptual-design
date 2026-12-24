@@ -16,7 +16,7 @@ Notice to proceed,Construction,0,0,milestone,56,56,43,False
 Pile driving,Construction,6,-6,"6,000 piles at 200/day",61,67,43,False
 Tracker install,Construction,8,-3,600 trackers at 15/day,64,72,43,False
 Module install,Construction,6,-4,"45,000 modules at 1,500/day",68,74,43,False
-DC cabling and combiners,Construction,6,-3,"154,620 m at 6,000/day",71,77,43,False
+DC cabling and combiners,Construction,6,-3,"169,949 m at 6,000/day",71,77,43,False
 MV collector cable,Construction,6,0,"3,415 circuit-m at 120/day",67,73,47,False
 Inverter skids set,Construction,2,0,assumed,67,69,51,False
 BESS install,Construction,2,0,9 containers at 1/day,67,69,51,False

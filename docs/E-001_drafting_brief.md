@@ -20,14 +20,14 @@ Values marked **ASSUMED** are typical figures that a utility study or vendor dat
 ## 2. Sheet setup
 | Item | Value |
 |---|---|
-| Sheet | E-001, Rev A |
+| Sheet | E-001, Rev B |
 | Title | CONCEPTUAL SINGLE-LINE DIAGRAM |
 | Paper | ISO A1 landscape, 841 x 594 mm, the same as C-101 |
 | Scale | NTS. An SLD shows connections, not distances. |
 | Drawing units | Millimetres. Draw in model space and show it through a 1:1 viewport on the layout tab. |
 | Text heights on paper | 2.5 mm general, 1.8 mm cell labels, 3.5 mm notes heading, 5 mm sheet number (same as C-101) |
 | Stamp | CONCEPTUAL - NOT FOR CONSTRUCTION |
-| Revision row | A, date drawn, ISSUED FOR REVIEW (CONCEPT) |
+| Revision rows | A, date drawn, ISSUED FOR REVIEW (CONCEPT); B, 2026-12-24, DC FEEDERS RESIZED (NOTE 6) |
 
 To copy the title block from C-101: on the C-101 layout tab, select the border and title strip, `COPYCLIP`, then `PASTEORIG` on the E-001 layout tab. C-101 keeps it on layer `SHEET`, so move it to `G-TTLB`. Delete the C-101 legend, notes, north arrow and scale bar, then edit the sheet number, title, scale and date.
 
@@ -73,7 +73,7 @@ from below.
 |---|---|---|---|
 | 1 | PV strings (typical block, x5) | 25 x 580 W modules per string (Canadian Solar CS6W-580TB-AG). 360 strings per block, 1,800 total | basis.MODULE, summary |
 | 2 | DC combiners | 24 strings max each. 15 per block, 75 total | basis, takeoff |
-| 3 | DC wiring (note only) | 10 AWG Cu PV wire for strings, 500 kcmil Al for feeders | basis |
+| 3 | DC wiring (note only) | 10 AWG Cu PV wire for strings, 2 x 500 kcmil Al per pole for feeders | basis |
 | 4 | Central inverter, x5 | SMA SC 4000 UP-US: 4.0 MVA at 35 C, 1500 V DC in, 0.6 kV AC out | basis.INVERTER |
 | 5 | Block transformer, x5 | 0.6/34.5 kV, 4.0 MVA, Z 6% (**ASSUMED**) | basis.GRID |
 | 6 | PV feeder breakers 52-F1 to 52-F5 | 34.5 kV, 25 kA interrupting (**ASSUMED**) | basis.GRID |

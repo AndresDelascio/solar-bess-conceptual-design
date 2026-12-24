@@ -54,7 +54,8 @@ def main():
         ("DC combiner boxes", len(lay["rects"]["DC-COMBINERS"]), "ea", f"{b.STRINGS_PER_COMBINER} strings max"),
         (f"Inverter / MV skids, {b.INVERTER['p_ac_kw'] / 1000:.1f} MVA", b.INVERTER["blocks"], "ea", "1 per block"),
         (f"String wire, {b.STRING_WIRE['name']}", int(round(lay["string_cable_m"], -2)), "m", "from layout, + and -"),
-        (f"DC feeders, {b.FEEDER_WIRE['name']}", int(round(lay["feeder_cable_m"], -1)), "m", "from layout, + and -"),
+        (f"DC feeders, {b.FEEDER_WIRE['name']}", int(round(lay["feeder_cable_m"], -1)), "m",
+         f"from layout, + and -, {b.FEEDER_WIRE['per_pole']} per pole"),
         (f"MV collector cable, {b.MV_KV} kV", int(round(lay["mv_circuit_m"], -1)), "circuit-m", "radial, along roads"),
         ("Main power transformer", 1, "ea", f"{b.MV_KV}/{b.POI_KV} kV, {b.MPT_MVA} MVA"),
         (f"Access roads, {b.ROAD_W:.0f} m wide", int(round(lay["road_m"], -1)), "m", "ring + spine + block roads"),
@@ -72,12 +73,12 @@ def main():
     sch.drop(columns="preds").to_csv(OUT / "schedule.csv")
 
     vd_total = vd["string"] + vd["feeder"]
-    # Not a QA check: an open item. The feeder is sized for voltage drop only until its installation method is set.
-    i_feeder, amp = vd["feeder_design_amps"], b.FEEDER_WIRE.get("ampacity_a")   # A
-    ampacity = (f"no ampacity entered for {b.FEEDER_WIRE['name']} (basis.FEEDER_WIRE)" if amp is None else
-                f"{'OPEN' if i_feeder > amp else 'OK'}. Design current {i_feeder:.0f} A {'>' if i_feeder > amp else '<='} "
-                f"{amp} A (CEC Table 4, {b.FEEDER_WIRE['name']}, 75 C, in raceway)"
-                + ("; size for ampacity before use" if i_feeder > amp else ""))
+    # Kept apart from the 10 QA checks: conduit rating only, burial not checked. test_calcs.py fails if it drops below.
+    fw, i_feeder, amp = b.FEEDER_WIRE, vd["feeder_design_amps"], vd["feeder_ampacity"]   # A
+    feeder_name = f"{fw['per_pole']} x {fw['name']} per pole"
+    ampacity = (f"{'OK' if i_feeder <= amp else 'TOO SMALL'}. Design current {i_feeder:.0f} A "
+                f"{'<=' if i_feeder <= amp else '>'} {amp:.0f} A ({fw['per_pole']} x {fw['ampacity_a']} A, CEC Table 4 at 75 C "
+                f"in raceway, x {fw['grouping']:.2f} grouping); buried-cable rating not checked")
     ac = electrical.ac_studies(bess)
     export_mva = ac["export_mva"]   # PV inverters at rated MVA + BESS at 0.95 PF
     checks = {
@@ -132,7 +133,7 @@ def main():
         "",
         "DC VOLTAGE DROP (worst-case circuit, STC operating point)",
         f"  String {vd['string']:.2f}% over {lay['string_worst_m']:.0f} m ({b.STRING_WIRE['name']})",
-        f"  Feeder {vd['feeder']:.2f}% over {lay['feeder_worst_m']:.0f} m ({b.FEEDER_WIRE['name']}), "
+        f"  Feeder {vd['feeder']:.2f}% over {lay['feeder_worst_m']:.0f} m ({feeder_name}), "
         f"ampacity design current {vd['feeder_design_amps']:.0f} A (125% Isc)",
         f"  Total  {vd_total:.2f}%",
         f"  DC feeder ampacity: {ampacity}",

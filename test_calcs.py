@@ -84,14 +84,16 @@ class LayoutAndSchedule(unittest.TestCase):
         v_stc = 25 * b.MODULE["vmp"]                            # V, string at STC
         i = b.MODULE["imp"]                                     # A, one string
         string = 2 * self.lay["string_worst_m"] / 1000 * 4.07 * i / v_stc * 100           # %, out and back
-        feeder = 2 * self.lay["feeder_worst_m"] / 1000 * 0.139 * 24 * i / v_stc * 100     # %, 24 strings
+        feeder = 2 * self.lay["feeder_worst_m"] / 1000 * 0.139 / 2 * 24 * i / v_stc * 100     # %, 24 strings, 2 per pole
         self.assertEqual((round(self.lay["string_worst_m"]), round(self.lay["feeder_worst_m"])), (71, 187))
-        self.assertEqual((f"{string:.2f}", f"{feeder:.2f}", f"{string + feeder:.2f}"), ("0.72", "1.56", "2.28"))
+        self.assertEqual((f"{string:.2f}", f"{feeder:.2f}", f"{string + feeder:.2f}"), ("0.72", "0.78", "1.50"))
         vd = electrical.voltage_drop(self.s, self.lay["string_worst_m"], self.lay["feeder_worst_m"])
         self.assertAlmostEqual(vd["string"], string, places=9)
         self.assertAlmostEqual(vd["feeder"], feeder, places=9)
         self.assertAlmostEqual(vd["feeder_design_amps"], 1.25 * 13.93 * 24, places=9)     # A, 125% of Isc x 24 strings
         self.assertEqual(f"{vd['feeder_design_amps']:.1f}", "417.9")
+        self.assertAlmostEqual(vd["feeder_ampacity"], 2 * 310 * 0.8)                      # A, 2 per pole, 4 in a raceway
+        self.assertGreaterEqual(vd["feeder_ampacity"], vd["feeder_design_amps"])
 
     def test_layout_draws_every_tracker_when_odd(self):
         p = dict(self.p, trackers_per_block=111, trackers=555, strings_per_block=333)     # DC/AC 1.20

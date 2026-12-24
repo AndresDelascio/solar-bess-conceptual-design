@@ -83,7 +83,7 @@ def build(s, p, bess):
                 fence_m=2 * (fw + fh), tracker_len=tracker_len, pitch=pitch, block_w=bw, block_h=bh,
                 road_m=sum(max(w, h) for _, _, w, h in rects["ROADS"]),
                 string_cable_m=2 * sum(string_runs), string_worst_m=max(string_runs),   # x2: + and -
-                feeder_cable_m=2 * sum(feeder_runs), feeder_worst_m=max(feeder_runs),
+                feeder_cable_m=2 * b.FEEDER_WIRE["per_pole"] * sum(feeder_runs), feeder_worst_m=max(feeder_runs),
                 mv_circuit_m=sum(mv_runs))
 
 

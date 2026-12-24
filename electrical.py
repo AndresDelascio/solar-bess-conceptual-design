@@ -44,9 +44,10 @@ def voltage_drop(s, string_m, feeder_m):
     def pct(length_m, ohm_per_km, amps):
         return 2 * length_m / 1000 * ohm_per_km * amps / s["v_stc"] * 100  # x2: out and back
 
-    i_string = b.MODULE["imp"]
+    i_string, f = b.MODULE["imp"], b.FEEDER_WIRE
     return dict(string=pct(string_m, b.STRING_WIRE["ohm_per_km"], i_string),
-                feeder=pct(feeder_m, b.FEEDER_WIRE["ohm_per_km"], b.STRINGS_PER_COMBINER * i_string),
+                feeder=pct(feeder_m, f["ohm_per_km"] / f["per_pole"], b.STRINGS_PER_COMBINER * i_string),
+                feeder_ampacity=f["per_pole"] * f["ampacity_a"] * f["grouping"],   # A, after grouping
                 feeder_design_amps=1.25 * b.MODULE["isc"] * b.STRINGS_PER_COMBINER)
 
 

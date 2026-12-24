@@ -22,7 +22,7 @@ Status: **C** complies, **X** exception (needs a decision or a change), **O** op
 | 2 | String Voc ≤ 1,500 V at the 50-year record low | 1,486 V at −30.6 °C (ASHRAE, Hamilton) | QA check 1 | C |
 | 3 | Inverters rated for the site's design low temperature | Standard range stops at −25 °C; design low is −30.6 °C | `basis.py` inverter note | **X** Order the −37 °C cold-climate option |
 | 4 | DC/AC ratio 1.20–1.40 | 1.30, clipping 1.3% of energy | QA check 4, trade study | C |
-| 5 | Worst-case DC voltage drop ≤ 3% at STC | 2.28% (0.72% string + 1.56% feeder) | QA check 5 | C |
+| 5 | Worst-case DC voltage drop ≤ 3% at STC | 1.50% (0.72% string + 0.78% feeder) | QA check 5 | C |
 | 6 | Single-axis trackers with backtracking, ±60° | 1P trackers, ±60°, backtracking, GCR 0.35 | `basis.TRACKER` | C |
 | 7 | Tracker ground slope within vendor limits (N-S ≤ 8%, E-W ≤ 10%, limits assumed) | 3.5% N-S, 6.7% E-W from 1 m lidar | QA check 9, C-102 | C |
 | 8 | Array ≥ 15 m inside the fence; internal roads ≥ 6 m wide | 15 m setback, 6 m roads | C-101, `basis.py` | C |
@@ -47,7 +47,8 @@ Status is for this package as issued.
 - [x] Voltage drop uses lengths measured from the layout, not a guess
 - [x] Fault and load flow results list their assumed inputs (grid fault level, transformer impedance)
 - [ ] Hand check of one result per calculation by a second person (no second reviewer on this project)
-- [ ] DC feeder ampacity: `electrical.voltage_drop()` computes a 418 A design current per combiner feeder (125% of Isc × 24 strings) on one 500 kcmil Al conductor per pole. CSA C22.1 Table 4 gives 310 A at 75 °C for three conductors in raceway at 30 °C ambient ([source](calculations.md#2-dc-voltage-drop-worst-case-circuit)), so on that basis it is undersized. Buried-cable tables and derating have not been checked. Likely two conductors per pole or a larger size, which would change the takeoff, voltage drop and E-001
+- [x] DC feeder sized for current: 2 × 500 kcmil Al per pole carries 496 A in raceway after derating, against a 418 A design current ([calculation](calculations.md#2-dc-voltage-drop-worst-case-circuit))
+- [ ] DC feeder rating as installed: buried-cable tables, shared trenches, the combiner output fuse and the current Code edition have not been checked
 
 **Drawings (C-101, C-102, E-001)**
 - [x] Title block complete: project, sheet number, title, scale, revision, date, drawn by

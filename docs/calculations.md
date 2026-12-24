@@ -42,7 +42,7 @@ So 25 modules is the only string length that fits this module and inverter.
 | String current Imp | 13.46 A | datasheet |
 | String voltage at STC | 25 × 43.1 = 1,077.5 V | computed |
 | String wire, 10 AWG Cu | 4.07 Ω/km at 75 °C | design choice; conductor table value |
-| Feeder, 500 kcmil Al | 0.139 Ω/km at 75 °C | design choice; conductor table value |
+| Feeder, 2 × 500 kcmil Al per pole | 0.139 Ω/km at 75 °C, each conductor | design choice; conductor table value |
 | Strings per combiner | 24 | design choice |
 | Longest string run, longest feeder | 71 m, 187 m | layout |
 
@@ -51,17 +51,31 @@ Out-and-back length, so the conductor length is 2 × L:
     ΔV% = 2 × L(km) × R(Ω/km) × I / V_stc × 100
 
     String:  2 × 0.0711 × 4.07 × 13.46        / 1,077.5 × 100 = 0.72%
-    Feeder:  2 × 0.1872 × 0.139 × (24 × 13.46) / 1,077.5 × 100 = 1.56%
-    Total:   2.28%   ≤ 3% limit
+    Feeder:  2 × 0.1872 × (0.139 / 2) × (24 × 13.46) / 1,077.5 × 100 = 0.78%
+    Total:   1.50%   ≤ 3% limit
 
-**Ampacity is open.** Voltage drop is the only check done on the feeder size. The design current is
-125% × 24 strings × Isc = 418 A on one 500 kcmil Al conductor per pole. Canadian Electrical Code
-Part I, Table 4 gives 310 A at 75 °C (330 A at 90 °C) for three conductors in raceway at 30 °C ambient,
-read from [Prysmian's RWU90 data sheet](https://na.prysmian.com/sites/na.prysmian.com/files/media/documents/NUAL%20Brand%20RWU90%20High%20Speed%20%28HS%29%20-%20SPEC%205600A.pdf), not from the Code itself.
-On that basis one 500 kcmil is undersized. The 418 A uses front-side Isc only; light on the back of the
-bifacial modules would raise it. Buried-cable tables and derating have not been checked.
-The likely fix is two conductors per pole or a larger size, which would change the takeoff, the
-voltage drop above and sheet E-001.
+**Feeder ampacity.** Current sets the feeder size, not voltage drop. The design current is
+125% × 24 strings × Isc = 1.25 × 24 × 13.93 A = 418 A. Two conductors per pole puts four in one raceway,
+so each one is derated to 80%:
+
+| Aluminum per pole | Table 4 at 75 °C | × grouping | Against 418 A |
+|---|---|---|---|
+| 1 × 500 kcmil (first design) | 310 A | 310 A (two conductors, no derating) | too small |
+| 2 × 350 kcmil | 2 × 250 A | 400 A | too small |
+| **2 × 500 kcmil (selected)** | 2 × 310 A | **496 A** | passes |
+
+The inverter accepts up to two 800 kcmil cables per pole at each DC input
+([SMA datasheet](https://files.sma.de/downloads/SCXXXXUP-US-DS-en-27.pdf)).
+
+Where the ratings come from: the Canadian Electrical Code Part I itself was not read. Table 4 values
+(30 °C ambient, three conductors in raceway) are from
+[Prysmian's RWU90 data sheet](https://na.prysmian.com/sites/na.prysmian.com/files/media/documents/NUAL%20Brand%20RWU90%20High%20Speed%20%28HS%29%20-%20SPEC%205600A.pdf).
+The 80% factor (Table 5C, 4 to 6 conductors) is from a
+[Nexans handbook](https://members.rennlist.com/warren/elec-hbk.pdf) that reprints the 1998 Code.
+
+Still to check: the current Code edition, the buried-cable tables and soil conditions, heating from other
+feeders in the same trench, the combiner output fuse, and light on the back of the bifacial modules
+(the 418 A uses front-side Isc only).
 
 ## 3. BESS sizing
 
