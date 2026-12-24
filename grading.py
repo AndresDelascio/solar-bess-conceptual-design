@@ -8,6 +8,7 @@ Grading model (concept level): each tracker's torque tube is a straight line fit
 along its axis, limited to the N-S slope the tracker allows. Piles absorb ground that stays within the
 reveal tolerance of that line; anything beyond it is cut or filled over a corridor along the tracker.
 """
+import http.client
 import math
 import urllib.request
 
@@ -73,9 +74,12 @@ def ground(cache, lay):
         for attempt in range(3):                              # the NRCan service sometimes times out: try 3 times
             try:
                 with urllib.request.urlopen(WCS.format(*box), timeout=120) as r:
-                    cache.write_bytes(r.read())
+                    tif = r.read()
+                if tif[:2] not in (b"II", b"MM"):             # TIFF byte-order mark; an error page is never cached
+                    raise OSError(f"NRCan did not return a GeoTIFF: {tif[:80]!r}")
+                cache.write_bytes(tif)
                 break
-            except OSError:                                   # URLError and TimeoutError are both OSError
+            except (OSError, http.client.HTTPException):      # URLError and TimeoutError are both OSError
                 if attempt == 2:
                     raise
     z, e00, n00 = read_tif(cache)
@@ -88,6 +92,9 @@ def at(g, x, y):
     """Ground height (m) at site coordinates, nearest 1 m cell."""
     c = np.rint(np.asarray(x) - g["x0"]).astype(int)
     r = np.rint(g["y0"] - np.asarray(y)).astype(int)
+    h, w = g["z"].shape
+    assert np.all((r >= 0) & (r < h) & (c >= 0) & (c < w)), (
+        "points outside the lidar tile (site or layout changed): delete out/dtm.tif and rerun")
     return g["z"][r, c]
 
 

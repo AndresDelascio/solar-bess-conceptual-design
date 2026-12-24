@@ -1,11 +1,12 @@
 # Design Review: Spec Compliance, Package QA and RFIs
 
-The review a concept package goes through before it is issued to the project team. Three parts:
+The review a concept package goes through before it is issued to the project team. Four parts:
 
 1. **Developer spec compliance matrix.** Each requirement, the design value, and whether it complies.
 2. **Package QA checklist.** The manual checks a reviewer runs on top of the 10 automated ones in `main.py`.
 3. **Stakeholder RFI register.** The questions that need an answer from someone outside the design team
    before 30% design, with the assumption used until then.
+4. **Codes and standards to confirm.** What each would govern. None has been checked clause by clause.
 
 There is no real developer behind this project, so the requirements in part 1 are a **sample spec,
 assumed**, written to be typical of a utility-scale solar + BESS RFP in Ontario. The design values
@@ -21,7 +22,7 @@ Status: **C** complies, **X** exception (needs a decision or a change), **O** op
 | 2 | String Voc ≤ 1,500 V at the 50-year record low | 1,486 V at −30.6 °C (ASHRAE, Hamilton) | QA check 1 | C |
 | 3 | Inverters rated for the site's design low temperature | Standard range stops at −25 °C; design low is −30.6 °C | `basis.py` inverter note | **X** Order the −37 °C cold-climate option |
 | 4 | DC/AC ratio 1.20–1.40 | 1.30, clipping 1.3% of energy | QA check 4, trade study | C |
-| 5 | Worst-case DC voltage drop ≤ 3% at STC | 2.28% (0.72% string + 1.56% feeder) | QA check 5 | C |
+| 5 | Worst-case DC voltage drop ≤ 3% at STC | 1.50% (0.72% string + 0.78% feeder) | QA check 5 | C |
 | 6 | Single-axis trackers with backtracking, ±60° | 1P trackers, ±60°, backtracking, GCR 0.35 | `basis.TRACKER` | C |
 | 7 | Tracker ground slope within vendor limits (N-S ≤ 8%, E-W ≤ 10%, limits assumed) | 3.5% N-S, 6.7% E-W from 1 m lidar | QA check 9, C-102 | C |
 | 8 | Array ≥ 15 m inside the fence; internal roads ≥ 6 m wide | 15 m setback, 6 m roads | C-101, `basis.py` | C |
@@ -46,7 +47,8 @@ Status is for this package as issued.
 - [x] Voltage drop uses lengths measured from the layout, not a guess
 - [x] Fault and load flow results list their assumed inputs (grid fault level, transformer impedance)
 - [ ] Hand check of one result per calculation by a second person (no second reviewer on this project)
-- [ ] DC feeder ampacity: `electrical.voltage_drop()` computes a 418 A design current per combiner feeder (125% of Isc × 24 strings), but it is not yet compared with the CSA C22.1 ampacity table for the chosen installation method (direct buried or in conduit, with derating), so the 500 kcmil Al size is checked for voltage drop only
+- [x] DC feeder sized for current: 2 × 500 kcmil Al per pole carries 496 A in raceway after derating, against a 418 A design current ([calculation](calculations.md#2-dc-voltage-drop-worst-case-circuit))
+- [ ] DC feeder rating as installed: buried-cable tables, shared trenches, the combiner output fuse and the current Code edition have not been checked
 
 **Drawings (C-101, C-102, E-001)**
 - [x] Title block complete: project, sheet number, title, scale, revision, date, drawn by
@@ -87,6 +89,20 @@ uses until the answer comes back. "Needed by" ties it to the [schedule](../out/s
 | 10 | MPT supplier | Lead time for a 33 MVA 34.5/115 kV transformer? | Critical path to COD | 104 weeks | 30% design |
 | 11 | Geotech | Pile embedment, frost depth, refusal risk and soil corrosivity? | Pile type and length, piling rate | 10-week investigation, 200 piles/day | 30% design |
 | 12 | Civil subtrade | Road build-up, cut/fill unit rates and haul distances? | Civil cost, grading plan | 1,109 m³ cut / 1,237 m³ fill, tracker corridors only | 60% design |
+| 13 | Haldimand County | Is the parcel in a Prime Agricultural Area under the county's Official Plan, and can ground-mounted solar be permitted there? The [IESO's LT2 rules](https://www.ieso.ca/-/media/Files/IESO/Document-Library/engage/long-term-rfp/lt2-rfp-20250625-presentation.pdf) prohibit new ground-mounted solar in those areas | Whether the site can be used at all; permits duration | Land can be permitted, in 52 weeks (designation not checked) | Before permits start (week 4) |
+| 14 | Utility | What winding connection and grounding does the main transformer need at 115 kV, and how should the 34.5 kV neutral be grounded? | Main transformer spec, ground-fault protection, site grounding | None, not designed | 30% design |
 
-All 12 are open. The assumed values live in [`basis.py`](../basis.py), so each answer is a
-one-line change followed by a rerun of `main.py`.
+All 14 are open. For most of them the assumed value lives in [`basis.py`](../basis.py), so the answer is a
+one-line change followed by a rerun of `main.py`. RFI-13 could rule the site out, and RFI-14 adds design work.
+
+## 4. Codes and standards to confirm
+
+None of these has been checked clause by clause, and the edition in force is still to be confirmed for each.
+
+| Code or standard | What it would govern here | Status |
+|---|---|---|
+| Ontario Electrical Safety Code / CSA C22.1, Section 64 | PV and battery wiring, conductor sizes, disconnects and grounding | To confirm |
+| NFPA 855 | Battery container spacing and fire protection (RFI-08) | To confirm |
+| UL 9540 and UL 9540A | Battery system safety listing, and the thermal runaway fire test behind the spacing | To confirm |
+| IEEE 2800 | How the PV and battery inverters must perform on a transmission grid: reactive power, ride-through | To confirm |
+| IESO connection assessment | Effect of the plant on the 115 kV grid, and the conditions to connect | To confirm |

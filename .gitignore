@@ -10,3 +10,6 @@ out/c102_surfaces.xml
 out/render_work/
 *.blend
 *.blend1
+# Local tool folders
+.claude/
+ErrorReports/

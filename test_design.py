@@ -1,10 +1,14 @@
 """Regression tests:  python -m unittest test_design -v
 
-The energy test reads only the pinned weather file out/tmy.csv. The QA test runs main.py end to end,
-which also needs the lidar tile out/dtm.tif (gitignored; downloaded from NRCan on the first run).
+The energy test reads only the pinned weather file out/tmy.csv. The QA test runs main.py end to end in a
+temporary folder, so the committed files in out/ stay as they are. It also needs the lidar tile out/dtm.tif
+(gitignored; run main.py once to cache it, otherwise the test downloads its own copy from NRCan).
 """
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import basis as b
 import electrical
@@ -31,8 +35,13 @@ class Design(unittest.TestCase):
         self.assertEqual(len(lay["rects"]["PV-TRACKERS"]), self.p["trackers"])
 
     def test_all_qa_checks_pass(self):
-        main.main()   # raises AssertionError if any QA/QC check fails
-        lines = (OUT / "summary.txt").read_text(encoding="utf-8").splitlines()
+        with tempfile.TemporaryDirectory() as d:
+            for f in (OUT / "tmy.csv", OUT / "dtm.tif"):
+                if f.exists():
+                    shutil.copy(f, d)
+            with mock.patch.object(main, "OUT", Path(d)):
+                main.main()   # raises AssertionError if any QA/QC check fails
+            lines = (Path(d) / "summary.txt").read_text(encoding="utf-8").splitlines()
         self.assertEqual(sum("[PASS]" in line for line in lines), 10)
         self.assertFalse(any("[FAIL]" in line for line in lines))
 
