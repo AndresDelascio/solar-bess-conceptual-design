@@ -447,7 +447,7 @@ backtracking but save land. The other scenarios are in the learning guide, [GUID
 | [`pvsyst/`](pvsyst/) | PVsyst reports, monthly exports and the comparison script |
 | [`docs/`](docs/) | [Worked calcs](docs/calculations.md), [design review](docs/design_review.md), drafting briefs for [E-001](docs/E-001_drafting_brief.md) and [C-102](docs/C-102_grading_brief.md) |
 | [`GUIDE.md`](GUIDE.md) | Learning guide: the same design taught step by step |
-| [`docs/media/`](docs/media/) | Short silent loops cut from the 85 s project video, used on this page |
+| [`docs/media/`](docs/media/) | Short silent loops cut from the 88 s project video, used on this page |
 
 ## Run it (Windows)
 
