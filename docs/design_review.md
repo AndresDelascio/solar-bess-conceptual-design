@@ -1,11 +1,12 @@
 # Design Review: Spec Compliance, Package QA and RFIs
 
-The review a concept package goes through before it is issued to the project team. Three parts:
+The review a concept package goes through before it is issued to the project team. Four parts:
 
 1. **Developer spec compliance matrix.** Each requirement, the design value, and whether it complies.
 2. **Package QA checklist.** The manual checks a reviewer runs on top of the 10 automated ones in `main.py`.
 3. **Stakeholder RFI register.** The questions that need an answer from someone outside the design team
    before 30% design, with the assumption used until then.
+4. **Codes and standards to confirm.** What each would govern. None has been checked clause by clause.
 
 There is no real developer behind this project, so the requirements in part 1 are a **sample spec,
 assumed**, written to be typical of a utility-scale solar + BESS RFP in Ontario. The design values
@@ -46,7 +47,7 @@ Status is for this package as issued.
 - [x] Voltage drop uses lengths measured from the layout, not a guess
 - [x] Fault and load flow results list their assumed inputs (grid fault level, transformer impedance)
 - [ ] Hand check of one result per calculation by a second person (no second reviewer on this project)
-- [ ] DC feeder ampacity: `electrical.voltage_drop()` computes a 418 A design current per combiner feeder (125% of Isc × 24 strings), but it is not yet compared with the CSA C22.1 ampacity table for the chosen installation method (direct buried or in conduit, with derating), so the 500 kcmil Al size is checked for voltage drop only
+- [ ] DC feeder ampacity: `electrical.voltage_drop()` computes a 418 A design current per combiner feeder (125% of Isc × 24 strings) on one 500 kcmil Al conductor per pole. CSA C22.1 Table 4 gives 310 A at 75 °C for three conductors in raceway at 30 °C ambient ([source](calculations.md#2-dc-voltage-drop-worst-case-circuit)), so on that basis it is undersized. Buried-cable tables and derating have not been checked. Likely two conductors per pole or a larger size, which would change the takeoff, voltage drop and E-001
 
 **Drawings (C-101, C-102, E-001)**
 - [x] Title block complete: project, sheet number, title, scale, revision, date, drawn by
@@ -87,6 +88,20 @@ uses until the answer comes back. "Needed by" ties it to the [schedule](../out/s
 | 10 | MPT supplier | Lead time for a 33 MVA 34.5/115 kV transformer? | Critical path to COD | 104 weeks | 30% design |
 | 11 | Geotech | Pile embedment, frost depth, refusal risk and soil corrosivity? | Pile type and length, piling rate | 10-week investigation, 200 piles/day | 30% design |
 | 12 | Civil subtrade | Road build-up, cut/fill unit rates and haul distances? | Civil cost, grading plan | 1,109 m³ cut / 1,237 m³ fill, tracker corridors only | 60% design |
+| 13 | Haldimand County | Is the parcel in a Prime Agricultural Area under the county's Official Plan, and can ground-mounted solar be permitted there? The [IESO's LT2 rules](https://www.ieso.ca/-/media/Files/IESO/Document-Library/engage/long-term-rfp/lt2-rfp-20250625-presentation.pdf) prohibit new ground-mounted solar in those areas | Whether the site can be used at all; permits duration | Land can be permitted, in 52 weeks (designation not checked) | Before permits start (week 4) |
+| 14 | Utility | What winding connection and grounding does the main transformer need at 115 kV, and how should the 34.5 kV neutral be grounded? | Main transformer spec, ground-fault protection, site grounding | None, not designed | 30% design |
 
-All 12 are open. The assumed values live in [`basis.py`](../basis.py), so each answer is a
-one-line change followed by a rerun of `main.py`.
+All 14 are open. For most of them the assumed value lives in [`basis.py`](../basis.py), so the answer is a
+one-line change followed by a rerun of `main.py`. RFI-13 could rule the site out, and RFI-14 adds design work.
+
+## 4. Codes and standards to confirm
+
+None of these has been checked clause by clause, and the edition in force is still to be confirmed for each.
+
+| Code or standard | What it would govern here | Status |
+|---|---|---|
+| Ontario Electrical Safety Code / CSA C22.1, Section 64 | PV and battery wiring, conductor sizes, disconnects and grounding | To confirm |
+| NFPA 855 | Battery container spacing and fire protection (RFI-08) | To confirm |
+| UL 9540 and UL 9540A | Battery system safety listing, and the thermal runaway fire test behind the spacing | To confirm |
+| IEEE 2800 | How the PV and battery inverters must perform on a transmission grid: reactive power, ride-through | To confirm |
+| IESO connection assessment | Effect of the plant on the 115 kV grid, and the conditions to connect | To confirm |

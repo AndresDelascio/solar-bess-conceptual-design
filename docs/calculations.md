@@ -54,6 +54,15 @@ Out-and-back length, so the conductor length is 2 × L:
     Feeder:  2 × 0.1872 × 0.139 × (24 × 13.46) / 1,077.5 × 100 = 1.56%
     Total:   2.28%   ≤ 3% limit
 
+**Ampacity is open.** Voltage drop is the only check done on the feeder size. The design current is
+125% × 24 strings × Isc = 418 A on one 500 kcmil Al conductor per pole. Canadian Electrical Code
+Part I, Table 4 gives 310 A at 75 °C (330 A at 90 °C) for three conductors in raceway at 30 °C ambient,
+read from [Prysmian's RWU90 data sheet](https://na.prysmian.com/sites/na.prysmian.com/files/media/documents/NUAL%20Brand%20RWU90%20High%20Speed%20%28HS%29%20-%20SPEC%205600A.pdf), not from the Code itself.
+On that basis one 500 kcmil is undersized. The 418 A uses front-side Isc only; light on the back of the
+bifacial modules would raise it. Buried-cable tables and derating have not been checked.
+The likely fix is two conductors per pole or a larger size, which would change the takeoff, the
+voltage drop above and sheet E-001.
+
 ## 3. BESS sizing
 
 | Input | Value | Source |
@@ -68,6 +77,9 @@ Out-and-back length, so the conductor length is 2 × L:
     Containers         ceil(44.4 / 5.0)   = 9   → 45 MWh nameplate
     PCS units          10 / 2.5           = 4
     PCS transformer    2.5 MW / 0.95      = 2.63 MVA → next standard size, 2.75 MVA
+    Usable, as sized   45 × 0.90          = 40.5 MWh at the containers, year 1
+
+Transformer, auxiliary and round-trip losses to the grid connection are not counted.
 
 ## 4. Load flow at full export
 

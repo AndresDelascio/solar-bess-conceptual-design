@@ -9,18 +9,17 @@ because they use AutoCAD and PVsyst.
 
 ## Part 0: Install the tools
 
-You need **Python 3.13** (3.12 or newer works), **Git** and the **GitHub CLI** (`gh`). Then install the rest in this order:
+You need **Python 3.13** (3.12 or newer works) and **Git**. Then install the rest in this order:
 
 | # | Tool | Cost | Get it from | Needed for |
 |---|---|---|---|---|
 | 1 | **VS Code** | Free | https://code.visualstudio.com/download | Reading and running the code |
 | 2 | VS Code **Python** extension (by Microsoft) | Free | Inside VS Code: Extensions (Ctrl+Shift+X) → search "Python" | Running and debugging |
-| 3 | **GitHub account** | Free | https://github.com/signup | Publishing the project |
-| 4 | **Google Earth Pro** (desktop) | Free | https://www.google.com/earth/about/versions/ | Picking and measuring a real parcel |
-| 5 | **AutoCAD** 30-day trial | Free trial | https://www.autodesk.com/products/autocad/free-trial | Lesson 5 (layout) |
-| 6 | **PVsyst** 30-day trial | Free trial | https://www.pvsyst.com (Download) | Lesson 10 (energy cross-check) |
-| 7 | *Optional:* Civil 3D 30-day trial | Free trial | https://www.autodesk.com/products/civil-3d/free-trial | Lesson 14 (grading plan C-102) |
-| 8 | *Optional:* DWG TrueView | Free | https://www.autodesk.com/products/dwg/viewers | Viewing the DXF after the AutoCAD trial ends |
+| 3 | **Google Earth Pro** (desktop) | Free | https://www.google.com/earth/about/versions/ | Picking and measuring a real parcel |
+| 4 | **AutoCAD** 30-day trial | Free trial | https://www.autodesk.com/products/autocad/free-trial | Lesson 5 (layout) |
+| 5 | **PVsyst** 30-day trial | Free trial | https://www.pvsyst.com (Download) | Lesson 10 (energy cross-check) |
+| 6 | *Optional:* Civil 3D 30-day trial | Free trial | https://www.autodesk.com/products/civil-3d/free-trial | Lesson 14 (grading plan C-102) |
+| 7 | *Optional:* DWG TrueView | Free | https://www.autodesk.com/products/dwg/viewers | Viewing the DXF after the AutoCAD trial ends |
 
 > **Trial timing:** AutoCAD and PVsyst start a 30-day clock when you first launch them.
 > Install them now, but don't open them until you reach Lessons 5 and 10.
@@ -30,13 +29,13 @@ You need **Python 3.13** (3.12 or newer works), **Git** and the **GitHub CLI** (
 1. Open VS Code → **File → Open Folder** → choose this project folder.
 2. Open a terminal in VS Code (**Terminal → New Terminal**) and run each line:
 
-```bash
+```powershell
 python -m venv .venv
 ```
-```bash
+```powershell
 .venv\Scripts\python -m pip install -r requirements.txt
 ```
-```bash
+```powershell
 .venv\Scripts\python main.py
 ```
 
@@ -124,7 +123,9 @@ Three checks have to pass:
 
 **Look at:** [out/string_window.png](out/string_window.png). The dashed line shows why 26 modules fails.
 
-**Exercise.** In `basis.py` set `T_MIN_C = -15`, run `main.py`, and read the string sizing section. Then set it back to −30.6.
+**Exercise.** In `basis.py` set `T_MIN_C = -15`, run `main.py`, and read the string sizing section. The
+longer strings make the site taller than the cached lidar: if the run stops and says so, delete `out/dtm.tif` and rerun.
+Then set it back to −30.6.
 
 <details><summary>Answer</summary>
 
@@ -136,7 +137,7 @@ the design low temperature must come from real climate data (ASHRAE extreme mini
 <details><summary>Check yourself: the minimum and maximum string length are both 25. Is that a problem?</summary>
 
 It means there's no flexibility: the MPPT window is only one module wide. With a different
-inverter (lower MPPT minimum) you'd have room to choose. This is a good point to raise in an interview.
+inverter (lower MPPT minimum) you'd have room to choose.
 </details>
 
 ---
@@ -160,6 +161,9 @@ Strings needed      = 5,200 / 14.5 kW = 358.6 → round up to whole trackers (3 
 **Look at:** [out/daily_profiles.png](out/daily_profiles.png). The red area is clipped energy on a sunny June day.
 
 **Exercise.** Try `DC_AC_TARGET` = 1.1, 1.2, 1.4, 1.5. Record MWh, kWh/kWp and clipping each time.
+At 1.4 and 1.5 the site gets wider than the cached lidar: if the run stops and says so, delete `out/dtm.tif` and rerun.
+At 1.1, 1.4 and 1.5 the run also ends with "QA/QC check failed", because the design check allows 1.20 to 1.40
+and whole trackers round 1.4 up to 1.403. That is expected: `out/summary.txt` is already written by then.
 
 <details><summary>Answer</summary>
 
@@ -187,7 +191,7 @@ is an *economic* decision: the cost of extra panels vs the value of the extra MW
 - **POA** (plane of array) = sunlight on the tilted panel. Trackers rotate east to west to keep POA high.
 - **TMY** (typical meteorological year) = 12 representative months stitched into one year, used for long-term averages.
 - **Backtracking:** at low sun angles, trackers rotate *back* toward flat so rows don't shade each other.
-- The model chain: weather → sun position → POA → reflection loss → cell temperature → DC power → system losses → inverter → AC.
+- The model chain: weather → sun position → POA → reflection loss → cell temperature → DC power → system losses → inverter → AC at the inverter terminals.
 - The weather file `out/tmy.csv` is committed, so every number in this guide reproduces offline. If you
   delete it, `energy.weather()` downloads the current PVGIS typical year, which covers a newer period and
   gave about 1.8% more energy on 2026-11-30 (43,537 MWh, computed).
@@ -198,11 +202,12 @@ is an *economic* decision: the cost of extra panels vs the value of the extra MW
 - [out/loss_waterfall.png](out/loss_waterfall.png). Read it left to right like a PVsyst loss diagram.
 - [out/daily_profiles.png](out/daily_profiles.png) (December). The tracker dips at noon because it lies flat while the sun is low in the south.
 
-**Two things I caught while building it (good interview stories):**
+**Two things I caught while building it:**
 1. PVGIS labels each hour of sunlight at its *start*. The model computed sun position at the
    wrong time until the data was shifted 30 minutes to the middle of each hour.
 2. PVGIS uses **ERA5 reanalysis** weather in North America, which reads high compared with
-   satellite data. Treat 1,639 kWh/kWp as optimistic until it's cross-checked against NSRDB or PVsyst.
+   satellite data. Treat 1,639 kWh/kWp as the high end: PVsyst on Meteonorm weather
+   gives 1,542 (−5.9%). NSRDB has not been checked.
 
 **Exercise.** Set `FIXED_TILT = 40` and compare the fixed-tilt monthly bars with the 30° result.
 
@@ -244,9 +249,10 @@ Arizona the same loss would be closer to −6 to −8%.
 1. Find farmland in southern Ontario (Haldimand, Norfolk or Chatham-Kent have existing solar farms).
 2. Use the **Ruler → Polygon** tool to outline a parcel and read its perimeter and area.
 3. In AutoCAD, draw that parcel outline on a new PARCEL layer, then MOVE/ROTATE the blocks to fit inside it.
-4. Put the parcel's centre coordinates into `SITE` in `basis.py`, delete `out/tmy.csv`, and rerun.
+4. Put the parcel's centre coordinates into `SITE` in `basis.py`, delete `out/tmy.csv` and `out/dtm.tif`, and rerun.
 
-**Exercise.** Try `TRACKER["gcr"]` = 0.30 and 0.45.
+**Exercise.** Try `TRACKER["gcr"]` = 0.30 and 0.45. A wider layout (0.30) can reach past the cached
+lidar: if the run stops and says so, delete `out/dtm.tif` and rerun.
 
 <details><summary>Answer</summary>
 
@@ -297,8 +303,9 @@ lower current, so less cable loss.
 
 Total voltage drop becomes **2.95%**. The QA check still passes, but with only 0.05% margin:
 any longer run or hotter conductor would push it over 3%. Smaller cable is cheaper, but the energy
-lost over 30+ years costs more, so 500 kcmil stays. (With the earlier generic module values, this
-same change failed at 3.02%: the real module's lower current and higher voltage bought the margin.)
+lost over 30+ years costs more, so voltage drop favours 500 kcmil. Current-carrying capacity is a
+separate check, still open: one 500 kcmil per pole looks too
+small for the 418 A design current ([calculations](docs/calculations.md#2-dc-voltage-drop-worst-case-circuit)).
 </details>
 
 <details><summary>Check yourself: where does ETAP fit in?</summary>
@@ -332,7 +339,7 @@ from. Every line must trace back to a calc or a drawing.
 
 ## Lesson 8: Battery storage (BESS)
 
-**Goal:** speak confidently about MW vs MWh.
+**Goal:** tell MW from MWh, and size a battery from both.
 
 **Concept.**
 - **MW** = how fast the battery charges or discharges (power). **MWh** = how much it holds (energy).
@@ -358,7 +365,7 @@ from. Every line must trace back to a calc or a drawing.
 
 **Goal:** check your own work before anyone else does.
 
-**Automated (in `main.py`)**: 10 checks (the lidar slope check is new), and the run fails loudly if any fail. Note the
+**Automated (in `main.py`)**: 10 checks, and the run fails loudly if any fail. Note the
 *cross-check* type: the tracker count in the drawing must equal the tracker count in the calc.
 Two independent paths agreeing is strong evidence both are right.
 
@@ -477,8 +484,8 @@ plant **the grid sets the fault current**, and a weak grid can make faults hard 
 - The **title strip** holds the sheet number, revision, scale, date, the revision block, general notes, the legend, a north
   arrow and a scale bar. The legend swatches are drawn on each layer, so they plot in that layer's colour.
 - **Layers** carry colour and plot settings. The VIEWPORT layer is set to *no plot*, so the frame shows
-  on screen but not on paper. The DIMENSIONS layer is created empty because dimensions were added
-  by hand in Civil 3D.
+  on screen but not on paper. The DIMENSIONS layer is created empty because the dimensions
+  are added in Civil 3D.
 - **The workflow:** Python writes the DXF. Civil 3D opens it and adds dimensions (fence 821 × 593.3 m,
   row pitch 6.5 m, setback 15 m). It saves the DWG and plots to PDF with a saved page setup (DWG to PDF, A1, 1:1).
   Rerunning `main.py` overwrites the DXF, but the dimensions live only in the DWG.
@@ -528,7 +535,7 @@ go on several sheets at different scales: an overall plan at 1:1500 and a detail
 | Permits, interconnection → notice to proceed | 4 → 56 | 43 |
 | Site build (roads → piles → trackers → modules → DC cable) | 56 → 77 | 43 |
 
-Construction is done in week 77 and then waits 43 weeks for the transformer. Also note that 60% design starts
+Construction is done in week 77 and has 43 weeks of float before commissioning starts in week 120. Also note that 60% design starts
 in week 14, not 10, because pile design waits for the geotech results.
 
 **In the code:** `activities()` (the network), `cpm()` (forward and backward pass) and `plot()` in

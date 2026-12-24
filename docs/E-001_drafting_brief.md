@@ -1,6 +1,6 @@
 # E-001 Drafting Brief: Conceptual Single-Line Diagram
 
-This brief is for drafting sheet E-001 by hand in AutoCAD. It turns the Python single-line diagram
+This brief is for drafting sheet E-001 in AutoCAD. It turns the Python single-line diagram
 ([`out/single_line_diagram.png`](../out/single_line_diagram.png)) into a proper drawing: blocks with
 attributes, discipline layers, and the same title block as sheet C-101.
 
@@ -14,7 +14,6 @@ Values marked **ASSUMED** are typical figures that a utility study or vendor dat
 4. The sheet plots on A1 with the C-101 title block, and the text reads at that size.
 
 ## 1. Before you start
-- Check that your AutoCAD or Civil 3D trial is still active.
 - Open [`out/site_layout.dwg`](../out/site_layout.dwg) and look at the **C-101 SITE PLAN** layout tab. E-001 reuses that border and title block.
 - Keep the Python SLD open beside you. E-001 should match it device for device, so the review is a one-to-one check.
 
@@ -123,8 +122,7 @@ the sheet. The table updates from the blocks, which is the main reason to use at
 - [ ] The viewport frame doesn't print
 
 ## 10. Open questions
-- **Q1. BESS transformer (closed).** One 0.6/34.5 kV, 2.75 MVA transformer per PCS skid, now `BESS["xfmr_mva"]` in `basis.py`.
-- **Q2. Disconnect switches (IEEE 89).** Real SLDs usually show disconnects on both sides of the HV breaker. Leave them off to match the Python SLD, or add them and mark them "typical".
+- **Q1. Disconnect switches (IEEE 89).** Real SLDs usually show disconnects on both sides of the HV breaker. Leave them off to match the Python SLD, or add them and mark them "typical".
 
 ## 11. What a reviewer may ask about this sheet
 - **Fault current:** Why is the fault current at the 0.6 kV bus (59 kA) so much higher than on the 34.5 kV bus (6.3 kA)? The same fault MVA at a much lower voltage means much higher current.
