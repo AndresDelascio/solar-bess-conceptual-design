@@ -108,6 +108,15 @@ Three-phase line current: I = S × 1000 / (√3 × kV), with S in MVA and I in A
 
 Main power transformer loading: 30.53 / 33 MVA = 93%.
 
+**Open: real power at 0.95 power factor.** The load flow holds the PV inverters at rated MVA, so they
+give 20 MW only at unity power factor. Losses to the grid connection are not counted.
+
+    PV at 0.95           20.0 MVA × 0.95       = 19.0 MW
+    20 MW PV at 0.95     20 / 0.95             = 21.05 MVA → 1.05 MVA more than installed
+    PV + BESS at 0.95    (20 + 10) / 0.95      = 31.58 MVA → 31.58 / 33 = 96% transformer loading
+
+The utility sets the power factor ([RFI-02](design_review.md#3-stakeholder-rfi-register)).
+
 ## 5. Short circuit by the MVA method
 
 Each element becomes a short-circuit MVA. Elements in series combine like resistors in

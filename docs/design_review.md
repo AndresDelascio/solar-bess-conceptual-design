@@ -49,6 +49,7 @@ Status is for this package as issued.
 - [ ] Hand check of one result per calculation by a second person (no second reviewer on this project)
 - [x] DC feeder sized for current: 2 × 500 kcmil Al per pole carries 496 A in raceway after derating, against a 418 A design current ([calculation](calculations.md#2-dc-voltage-drop-worst-case-circuit))
 - [ ] DC feeder rating as installed: buried-cable tables, shared trenches, the combiner output fuse and the current Code edition have not been checked
+- [ ] 20 MWac at the required power factor: the inverters reach 20 MW only at unity, and 19.0 MW at the assumed 0.95 (RFI-02)
 
 **Drawings (C-101, C-102, E-001)**
 - [x] Title block complete: project, sheet number, title, scale, revision, date, drawn by
@@ -78,7 +79,7 @@ uses until the answer comes back. "Needed by" ties it to the [schedule](../out/s
 | RFI | To | Question | Design impact | Assumed until answered | Needed by |
 |---|---|---|---|---|---|
 | 01 | Utility | What is the 3-phase fault level and X/R ratio at the 115 kV POI? | Fault current, switchgear rating, MPT impedance | 2,000 MVA | 30% design |
-| 02 | Utility | What power factor and voltage range must the plant hold at the POI? | MPT size, inverter reactive capability | 0.95 PF at full export | 30% design |
+| 02 | Utility | What power factor and voltage range must the plant hold at the POI? | MPT size, inverter reactive capability. At 0.95 PF the five inverters deliver 19.0 MW, not 20 MW; full output would take 31.6 MVA with storage, against 30.5 MVA in the load flow | 0.95 PF at full export | 30% design |
 | 03 | Developer | Survey, title, setbacks, wetlands and drainage constraints for the parcel? | Fence line, array area, road layout | Rectangle, 48.7 ha, 15 m setback | 30% design |
 | 04 | Developer | Is 40 MWh usable at the POI or at the battery terminals, at year 1 or end of life? Augmentation plan? | Container count, yard size | 90% usable at the containers, year 1 | 30% design |
 | 05 | Developer | Which weather source should the P50 energy use? | Energy estimate: ERA5 and Meteonorm differ by 5.9% | PVGIS ERA5, flagged optimistic | 30% design |

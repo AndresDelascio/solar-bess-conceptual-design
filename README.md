@@ -32,7 +32,7 @@ morning, 26 would reach 1,546 V, over the 1,500 V limit ([worked calc](docs/calc
 
 | | | Basis |
 |---|---|---|
-| Plant | 20.0 MWac / 26.10 MWdc (DC/AC 1.30), 5 blocks × 4.0 MVA central inverters | computed |
+| Plant | 20.0 MWac / 26.10 MWdc (DC/AC 1.30), 5 blocks × 4.0 MVA central inverters. 20 MWac is at unity power factor; at the assumed 0.95 it is [19.0 MW](#known-limitations--next-steps) | computed |
 | Strings | 25 × 580 W bifacial modules, 1,800 strings, 45,000 modules | computed from datasheets |
 | Racking | 600 single-axis trackers (one module in portrait, 1P; 75 modules each), ground coverage ratio (GCR) 0.35, 6.51 m row pitch | computed |
 | Battery storage (BESS) | 10 MW / 40.5 MWh usable at the containers in year 1 (9 × 5 MWh at 90%). Transformer, auxiliary and round-trip losses to the grid connection are not counted. 4 × 2.5 MW power conversion systems (PCS, the battery inverters), 4 × 2.75 MVA transformers, AC-coupled at 34.5 kV | computed; 90% usable is assumed |
@@ -477,6 +477,12 @@ backtracking but save land. The other scenarios are in the learning guide, [GUID
   ([IESO presentation, June 2025](https://www.ieso.ca/-/media/Files/IESO/Document-Library/engage/long-term-rfp/lt2-rfp-20250625-presentation.pdf)).
   This parcel's designation has not been checked. Next: ask the county
   ([RFI-13](docs/design_review.md#3-stakeholder-rfi-register)).
+- **20 MWac is at unity power factor.** The five 4.0 MVA inverters total 20 MVA, so at the assumed 0.95
+  power factor they deliver 19.0 MW. Holding 20 MW of solar plus 10 MW of storage at 0.95 would take
+  31.6 MVA, against 30.5 MVA in the load flow. The 33 MVA main transformer would still cover it, at 96%.
+  Next: get the required power factor from the utility
+  ([RFI-02](docs/design_review.md#3-stakeholder-rfi-register)), then add inverter capacity or reactive
+  equipment if it is needed ([calculation](docs/calculations.md#4-load-flow-at-full-export)).
 - **The DC feeder rating is for cable in raceway.** Two 500 kcmil aluminum conductors per pole carry
   496 A after derating, against a 418 A design current. The values come from manufacturer documents, not
   the Canadian Electrical Code itself, and the derating factor is from its 1998 edition. Buried-cable
