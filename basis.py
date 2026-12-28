@@ -31,8 +31,16 @@ INVERTER = dict(p_ac_kw=4000, blocks=5, mppt_min=880, mppt_max=1325, eta=0.985, 
 DC_AC_TARGET = 1.30
 
 # --- Racking: 1P single-axis tracker, north-south axis, backtracking ------------
-TRACKER = dict(strings=3, max_angle=60, gcr=0.35, piles=10, module_gap_m=0.02, motor_gap_m=1.0)
-FIXED_TILT = 30      # trade-study alternative (deg, south-facing)
+# ALL ASSUMED typical 1P tracker values, not from a vendor datasheet; the tracker vendor confirms them.
+TRACKER = dict(
+    strings=3,           # strings per tracker (3 x 25 = 75 modules); assumed
+    max_angle=60,        # rotation limit, +/- deg; assumed
+    gcr=0.35,            # ground coverage ratio, module length / row pitch; design choice (trade_study.py)
+    piles=10,            # per tracker; assumed until geotech and the vendor set it
+    module_gap_m=0.02,   # between modules along the tube, m; assumed
+    motor_gap_m=1.0,     # at the drive, m; assumed
+)
+FIXED_TILT = 30      # trade-study alternative (deg, south-facing); assumed
 
 # --- Terrain and grading (grading.py). Limits ASSUMED until the tracker vendor confirms them ----
 GRADING = dict(
@@ -45,26 +53,38 @@ GRADING = dict(
     points_m=5,             # grid spacing of the Civil 3D surfaces outside graded corridors, m
 )
 
-# --- Layout: each block = two tiers of trackers with an E-W road between them ----
+# --- Layout: each block = two tiers of trackers with an E-W road between them. Widths ASSUMED ----
 ROAD_W = 6.0       # m, internal access road width
 BLOCK_GAP = 10.0     # m, between blocks (road + clearance)
 SETBACK = 15.0       # m, fence to nearest array (perimeter road inside)
 GRID_COLS = 2        # blocks per row; the last grid cell is the substation / BESS / laydown yard
 
 # --- DC collection ------------------------------------------------------------
-STRINGS_PER_COMBINER = 24
+STRINGS_PER_COMBINER = 24   # design choice, assumed until a combiner is selected
+# Wire sizes are design choices. Resistances are typical conductor-table values, assumed (table not recorded).
 STRING_WIRE = dict(name="10 AWG Cu PV wire", ohm_per_km=4.07)   # DC resistance at 75 C
-FEEDER_WIRE = dict(name="500 kcmil Al", ohm_per_km=0.139)      # DC resistance at 75 C
-VD_LIMIT_PCT = 3.0   # max total DC voltage drop, worst-case circuit
+FEEDER_WIRE = dict(
+    name="500 kcmil Al",
+    per_pole=2,              # conductors in parallel. SMA's data sheet allows up to 2 x 800 kcmil per pole at each DC input.
+    ohm_per_km=0.139,        # DC resistance at 75 C
+    # Canadian Electrical Code Part I, Table 4: 75 C, 3 conductors in raceway, 30 C ambient, before derating.
+    # Read from the Prysmian NUAL RWU90 data sheet, SPEC 5600A. Update it when the wire size changes.
+    ampacity_a=310,          # A, one conductor
+    # Table 5C factor for 4 to 6 conductors in one raceway (2 per pole = 4), read from the Nexans Electrician's
+    # Handbook, which reprints the 1998 Code. Check it against the current edition.
+    grouping=0.80,
+)
+VD_LIMIT_PCT = 3.0   # max total DC voltage drop, worst-case circuit; assumed design limit
 
-# --- Energy model losses (percent, PVWatts categories) ----------------------------
+# --- Energy model losses (percent, PVWatts categories). ALL VALUES ASSUMED ----------
 LOSSES = dict(soiling=2, shading=1, snow=3, mismatch=1, wiring=2, connections=0.5,
               lid=1, nameplate_rating=0.5, age=0, availability=1)
 
 # --- AC side / grid (assumed until an interconnection study says otherwise) -------
 MV_KV = 34.5         # collector system voltage
 POI_KV = 115         # point of interconnection (transmission)
-MPT_MVA = 33         # main power transformer (top rating)
+MPT_MVA = 33         # main power transformer (top rating); assumed, must cover PV + BESS export (QA check)
+# BESS: ALL ASSUMED. Power, hours: sample developer spec. Usable fraction, container and PCS sizes: typical values.
 BESS = dict(mw=10, hours=4, usable=0.90, container_mwh=5.0, pcs_mw=2.5,  # AC-coupled on the MV bus
             xfmr_mva=2.75)  # one 0.6/34.5 kV transformer per PCS skid: 2.5 MW / 0.95 PF = 2.63 MVA -> next standard size
 # AC study inputs, ALL ASSUMED typical values. Replace with the utility's fault level at the POI

@@ -66,10 +66,10 @@ Steps:
 | Cut, graded corridors | 816 m3 | 800 to 832 m3 |
 | Fill, graded corridors | 855 m3 | 838 to 872 m3 |
 | Cut / fill, all 600 trackers | 1,109 / 1,237 m3 | Not on C-102. The 528 minor trackers are absorbed by site prep. |
-| Ground elevation inside the fence | 188.3 to 196.1 m | Contour range |
+| Ground elevation inside the fence | 189.6 to 196.1 m | Contour range |
 | Tracker slope, N-S / E-W max | 3.5% / 6.7% | Limits 8% / 10% (**ASSUMED**) |
 
-If Civil 3D reads far off, check the import units first (feet vs metres gives volumes 10.8x off),
+If Civil 3D reads far off, check the import units first (feet vs metres gives volumes 35.3x off),
 then that `FG` imported with all its faces.
 
 ## 7. Notes block

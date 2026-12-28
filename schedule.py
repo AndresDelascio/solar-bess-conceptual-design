@@ -16,7 +16,8 @@ PHASE_COLOURS = {"Development": "#8c6bb1", "Design": "#4c72b0", "Procurement": "
 
 def activities(p, bess, lay):
     """(name, phase, weeks, predecessors, lag_weeks, basis). Finish-to-start; a negative lag
-    lets an activity start before its predecessors finish (crews follow each other across the site)."""
+    lets an activity start before its first predecessor finishes (crews follow each other across the site);
+    every other predecessor, such as a delivery, must still be finished."""
     w, r = b.SCHEDULE["weeks"], b.SCHEDULE["per_day"]
 
     def build(qty, rate):   # quantity / crew rate -> whole working weeks
@@ -72,15 +73,19 @@ def cpm(acts):
     """Forward and backward pass. Activities must be listed after their predecessors.
     Returns a table with early start/finish and total float (weeks); float 0 = critical path."""
     df = pd.DataFrame(acts, columns=["activity", "phase", "weeks", "preds", "lag", "basis"]).set_index("activity")
+
+    def lag(row, x):   # weeks; an overlap (negative lag) is with the first predecessor only
+        return row.lag if row.lag > 0 or x == row.preds[0] else 0
+
     es, ef = {}, {}
     for a, row in df.iterrows():
-        es[a] = max([ef[x] + row.lag for x in row.preds], default=0)
+        es[a] = max([ef[x] + lag(row, x) for x in row.preds], default=0)
         ef[a] = es[a] + row.weeks
     end = max(ef.values())
     lf = {a: end for a in df.index}
     for a, row in df[::-1].iterrows():   # a predecessor must finish by its successors' late start minus lag
         for x in row.preds:
-            lf[x] = min(lf[x], lf[a] - row.weeks - row.lag)
+            lf[x] = min(lf[x], lf[a] - row.weeks - lag(row, x))
     df["start_wk"], df["finish_wk"] = pd.Series(es), pd.Series(ef)
     df["float_wk"] = pd.Series(lf) - df["finish_wk"]
     df["critical"] = df["float_wk"] == 0
@@ -110,7 +115,10 @@ def plot(df, path):
     plt.close(fig)
 
 
-if __name__ == "__main__":   # self-check of the CPM pass on a 3-activity network
+if __name__ == "__main__":   # self-checks of the CPM pass on 3-activity networks
     t = cpm([("A", "Design", 2, [], 0, ""), ("B", "Design", 5, ["A"], 0, ""), ("C", "Design", 1, ["A"], -1, "")])
     assert list(t.finish_wk) == [2, 7, 2] and list(t.float_wk) == [0, 0, 5], t
+    # C overlaps A by 1 week but still waits for all of D (a delivery): it starts in week 10, not week 9.
+    t = cpm([("A", "Design", 2, [], 0, ""), ("D", "Design", 10, [], 0, ""), ("C", "Design", 1, ["A", "D"], -1, "")])
+    assert t.loc["C", "start_wk"] == 10 and list(t.float_wk) == [9, 0, 0], t
     print("cpm self-check OK")

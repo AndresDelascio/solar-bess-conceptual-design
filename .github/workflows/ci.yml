@@ -17,6 +17,9 @@ jobs:
         with:
           path: out/dtm.tif
           key: nrcan-dtm-${{ hashFiles('basis.py') }}
+          # Any other edit to basis.py reuses the last tile. If the site or layout outgrows it, main.py stops
+          # with "points outside the lidar tile": delete the nrcan-dtm caches and rerun.
+          restore-keys: nrcan-dtm-
       - run: python main.py
       # Committed text outputs must match what the code produces now (PNGs differ by platform fonts, so not checked)
       - run: git diff --exit-code -- out/summary.txt out/takeoff.csv out/schedule.csv out/site_layout.dxf

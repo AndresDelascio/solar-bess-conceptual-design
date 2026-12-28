@@ -54,7 +54,7 @@ def plot_dcac(dcac, path):
     """Annual energy and specific yield against DC/AC ratio, with clipping on a second axis."""
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(dcac.dc_ac, dcac.mwh_yr / 1000, "o-", color="#E8A33D", label="AC energy (GWh/yr)")
-    ax.set(xlabel="DC/AC ratio", ylabel="AC energy to grid (GWh/yr)",
+    ax.set(xlabel="DC/AC ratio", ylabel="AC energy at inverter terminals (GWh/yr)",
            title="DC/AC trade study (modelled: pvlib on PVGIS ERA5 TMY, 20 MWac fixed)")
     ax.grid(alpha=0.3)
     ax2 = ax.twinx()

@@ -1,6 +1,6 @@
 # E-001 Drafting Brief: Conceptual Single-Line Diagram
 
-This brief is for drafting sheet E-001 by hand in AutoCAD. It turns the Python single-line diagram
+This brief is for drafting sheet E-001 in AutoCAD. It turns the Python single-line diagram
 ([`out/single_line_diagram.png`](../out/single_line_diagram.png)) into a proper drawing: blocks with
 attributes, discipline layers, and the same title block as sheet C-101.
 
@@ -14,21 +14,20 @@ Values marked **ASSUMED** are typical figures that a utility study or vendor dat
 4. The sheet plots on A1 with the C-101 title block, and the text reads at that size.
 
 ## 1. Before you start
-- Check that your AutoCAD or Civil 3D trial is still active.
 - Open [`out/site_layout.dwg`](../out/site_layout.dwg) and look at the **C-101 SITE PLAN** layout tab. E-001 reuses that border and title block.
 - Keep the Python SLD open beside you. E-001 should match it device for device, so the review is a one-to-one check.
 
 ## 2. Sheet setup
 | Item | Value |
 |---|---|
-| Sheet | E-001, Rev A |
+| Sheet | E-001, Rev B |
 | Title | CONCEPTUAL SINGLE-LINE DIAGRAM |
 | Paper | ISO A1 landscape, 841 x 594 mm, the same as C-101 |
 | Scale | NTS. An SLD shows connections, not distances. |
 | Drawing units | Millimetres. Draw in model space and show it through a 1:1 viewport on the layout tab. |
 | Text heights on paper | 2.5 mm general, 1.8 mm cell labels, 3.5 mm notes heading, 5 mm sheet number (same as C-101) |
 | Stamp | CONCEPTUAL - NOT FOR CONSTRUCTION |
-| Revision row | A, date drawn, ISSUED FOR REVIEW (CONCEPT) |
+| Revision rows | A, date drawn, ISSUED FOR REVIEW (CONCEPT); B, 2026-12-24, DC FEEDERS RESIZED (NOTE 6) |
 
 To copy the title block from C-101: on the C-101 layout tab, select the border and title strip, `COPYCLIP`, then `PASTEORIG` on the E-001 layout tab. C-101 keeps it on layer `SHEET`, so move it to `G-TTLB`. Delete the C-101 legend, notes, north arrow and scale bar, then edit the sheet number, title, scale and date.
 
@@ -74,7 +73,7 @@ from below.
 |---|---|---|---|
 | 1 | PV strings (typical block, x5) | 25 x 580 W modules per string (Canadian Solar CS6W-580TB-AG). 360 strings per block, 1,800 total | basis.MODULE, summary |
 | 2 | DC combiners | 24 strings max each. 15 per block, 75 total | basis, takeoff |
-| 3 | DC wiring (note only) | 10 AWG Cu PV wire for strings, 500 kcmil Al for feeders | basis |
+| 3 | DC wiring (note only) | 10 AWG Cu PV wire for strings, 2 x 500 kcmil Al per pole for feeders | basis |
 | 4 | Central inverter, x5 | SMA SC 4000 UP-US: 4.0 MVA at 35 C, 1500 V DC in, 0.6 kV AC out | basis.INVERTER |
 | 5 | Block transformer, x5 | 0.6/34.5 kV, 4.0 MVA, Z 6% (**ASSUMED**) | basis.GRID |
 | 6 | PV feeder breakers 52-F1 to 52-F5 | 34.5 kV, 25 kA interrupting (**ASSUMED**) | basis.GRID |
@@ -123,8 +122,7 @@ the sheet. The table updates from the blocks, which is the main reason to use at
 - [ ] The viewport frame doesn't print
 
 ## 10. Open questions
-- **Q1. BESS transformer (closed).** One 0.6/34.5 kV, 2.75 MVA transformer per PCS skid, now `BESS["xfmr_mva"]` in `basis.py`.
-- **Q2. Disconnect switches (IEEE 89).** Real SLDs usually show disconnects on both sides of the HV breaker. Leave them off to match the Python SLD, or add them and mark them "typical".
+- **Q1. Disconnect switches (IEEE 89).** Real SLDs usually show disconnects on both sides of the HV breaker. Leave them off to match the Python SLD, or add them and mark them "typical".
 
 ## 11. What a reviewer may ask about this sheet
 - **Fault current:** Why is the fault current at the 0.6 kV bus (59 kA) so much higher than on the 34.5 kV bus (6.3 kA)? The same fault MVA at a much lower voltage means much higher current.

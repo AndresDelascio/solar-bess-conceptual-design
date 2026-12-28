@@ -48,7 +48,8 @@ def ac_mw(r):
 
 
 def loss_steps(r, p, wx):
-    """Energy (MWh/yr) at each step from sunlight to the grid, PVsyst-style."""
+    """Energy (MWh/yr) at each step from sunlight to the inverter output, PVsyst-style.
+    Block transformer, MV cable, main transformer, station service and night losses are not modelled."""
     mw = p["dc_kw"] / 1000
     poa = r.total_irrad["poa_global"].clip(lower=0)
     eff = r.effective_irradiance.clip(lower=0)
@@ -65,7 +66,7 @@ def loss_steps(r, p, wx):
         ("Soiling, snow, wiring,\nmismatch, availability", dc_after.sum() - dc_before.sum()),
         ("Inverter clipping", -clip.sum()),
         ("Inverter efficiency", ac.sum() - dc_after.sum() + clip.sum()),
-        ("AC to grid", ac.sum()),
+        ("AC at inverter\nterminals", ac.sum()),
     ]
 
 
@@ -82,7 +83,7 @@ def plot_waterfall(steps, path):
         ax.text(i, max(total, total + val), f"{val / total:+.1%}", ha="center", va="bottom", fontsize=9)
         total += val
     ax.set_xticks(range(len(steps)), [label for label, _ in steps], fontsize=8)
-    ax.set(ylabel="Energy (MWh/yr)", title="Where the energy goes: sunlight to grid (single-axis tracker)")
+    ax.set(ylabel="Energy (MWh/yr)", title="Where the energy goes: sunlight to inverter output (single-axis tracker)")
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
