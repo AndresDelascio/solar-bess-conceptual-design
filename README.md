@@ -55,6 +55,9 @@ The electrical numbers are worked by hand in [docs/calculations.md](docs/calcula
 
 *The same results on one page: the project sheet written by `main.py` ([PDF](out/project_sheet.pdf)). Energy figures on it are modelled, not measured.*
 
+The [project report](docs/Solar_BESS_Project_Report.pdf) (PDF, 49 pages, 10 MB) walks through the whole
+design: site, grading, layout, electrical, storage, energy, schedule, checks and open questions.
+
 ## Limits
 
 > **Conceptual only, not for construction.** Equipment values come from real datasheets; the parcel
@@ -556,6 +559,6 @@ backtracking but save land. The other scenarios are in the learning guide, [GUID
 | [`test_design.py`](test_design.py), [`test_calcs.py`](test_calcs.py) | Tests: headline numbers, QA checks, and the hand calcs |
 | [`out/`](out/) | Generated outputs (CSV, PNG, PDF, DXF) plus the DWG sheets, saved from AutoCAD and Civil 3D |
 | [`pvsyst/`](pvsyst/) | PVsyst reports, monthly exports and the comparison script |
-| [`docs/`](docs/) | [Worked calcs](docs/calculations.md), [design review](docs/design_review.md), drafting briefs for [E-001](docs/E-001_drafting_brief.md) and [C-102](docs/C-102_grading_brief.md) |
+| [`docs/`](docs/) | [Project report](docs/Solar_BESS_Project_Report.pdf), [worked calcs](docs/calculations.md), [design review](docs/design_review.md), drafting briefs for [E-001](docs/E-001_drafting_brief.md) and [C-102](docs/C-102_grading_brief.md) |
 | [`GUIDE.md`](GUIDE.md) | Learning guide: the same design taught step by step |
 | [`docs/media/`](docs/media/) | Short silent loops cut from the 88 s project video, used on this page |
